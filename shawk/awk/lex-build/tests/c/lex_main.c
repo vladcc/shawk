@@ -93,16 +93,23 @@ static void output(lex_state * lex) {
 	while ((tok = lex_next(lex)) != TOK_EOI)
 	{
 		printf("'%s' ", lex_tok_to_str(tok));
-
 		if (tok == TOK_ID || tok == TOK_NUMBER)
 			printf("'%s' ", lex_get_saved(lex));
-
 		printf(
 			"line %d, pos %d",
 			lex_get_input_line_num(lex),
 			lex_get_input_line_pos(lex)
 		);
-
+		putchar('\n');
+		
+		printf("'%s' ", lex_tok_to_str(tok));
+		if (tok == TOK_ID || tok == TOK_NUMBER)
+			printf("'%s' ", lex_get_saved(lex));
+		printf(
+			"line %d, pos %d",
+			lex_get_input_line_num(lex),
+			lex_get_input_tok_pos(lex)
+		);
 		putchar('\n');
 	}
 

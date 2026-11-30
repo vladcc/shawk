@@ -10,7 +10,7 @@
 
 # <script>
 function SCRIPT_NAME() {return "lex-awk.awk"}
-function SCRIPT_VERSION() {return "3.0"}
+function SCRIPT_VERSION() {return "4.0"}
 # </script>
 
 # <out_signature>
@@ -23,10 +23,10 @@ function out_signature() {
 function TOK_ERR() {return "error"}
 
 function ch_esc_esc(ch) {
-	if (CH_ESC_SPACE() == ch) ch = " "
-	else if ("\\0" == ch)     ch = ""
-	else if ("\\" == ch)      ch = "\\\\"
-	else if ("\"" == ch)      ch = "\\\""
+	if      (CH_ESC_SPACE() == ch) ch = " "
+	else if ("\\0"          == ch) ch = ""
+	else if ("\\"           == ch) ch = "\\\\"
+	else if ("\""           == ch) ch = "\\\""
 	return ch
 }
 
@@ -147,38 +147,40 @@ function out_sep() {
 # </out_sep>
 
 # <out_input>
-function F_READ_LN() {return fname("read_line")}
-function F_PEEK_CH() {return fname("peek_ch")}
-function F_READ_CH() {return fname("read_ch")}
+function F_READ_LN()           {return fname("read_line")}
+function F_PEEK_CH()           {return fname("peek_ch")}
+function F_READ_CH()           {return fname("read_ch")}
 function F_USR_ON_UNKNOWN_CH() {return fname("usr_on_unknown_ch")}
-function F_USR_GET_LINE() {return fname("usr_get_line")}
-function F_GET_POS() {return fname("get_pos")}
-function F_POS_STR_BLD() {return fname("pos_str_build")}
+function F_USR_GET_LINE()      {return fname("usr_get_line")}
+function F_GET_LINE_POS()      {return fname("get_line_pos")}
+function F_GET_TOK_POS()       {return fname("get_tok_pos")}
 
-function fname(str) {return (npref_get() "lex_" str)}
-function fdecl(name) {return sprintf("function %s", fname(name))}
-function _fname(str) {return ("_" fname(str))}
+function fname(str)   {return (npref_get() "lex_" str)}
+function fdecl(name)  {return sprintf("function %s", fname(name))}
+function _fname(str)  {return ("_" fname(str))}
 function _fdecl(name) {return sprintf("function %s", _fname(name))}
 
 function C_SEP() {return toupper(_fname("sep"))}
 
-function VAR_ARE_TABLES_INIT() {return vname("are_tables_init")}
-function VAR_CH_TBL() {return vname("ch_tbl")}
-function VAR_CURR_CH() {return vname("curr_ch")}
+function VAR_ARE_TABLES_INIT()   {return vname("are_tables_init")}
+function VAR_CH_TBL()            {return vname("ch_tbl")}
+function VAR_CURR_CH()           {return vname("curr_ch")}
 function VAR_CURR_CH_CLS_CACHE() {return vname("curr_ch_cls_cache")}
-function VAR_LINE_STR() {return vname("line_str")}
-function VAR_CURR_TOK() {return vname("curr_tok")}
-function VAR_LINE_NUM() {return vname("line_num")}
-function VAR_LINE_POS() {return vname("line_pos")}
-function VAR_PEEK_CH() {return vname("peek_ch")}
-function VAR_PEEKED_CH_CACHE() {return vname("peeked_ch_cache")}
-function VAR_SAVED() {return vname("saved")}
-function VAR_INPUT_LINE() {return vname("input_line")}
-function VAR_KEYWORDS_TBL() {return vname("keywords_tbl")}
+function VAR_LINE_STR()          {return vname("line_str")}
+function VAR_CURR_TOK()          {return vname("curr_tok")}
+function VAR_LINE_NUM()          {return vname("line_num")}
+function VAR_LINE_POS()          {return vname("line_pos")}
+function VAR_TOK_POS()           {return vname("tok_pos")}
+function VAR_PEEK_CH()           {return vname("peek_ch")}
+function VAR_PEEKED_CH_CACHE()   {return vname("peeked_ch_cache")}
+function VAR_SAVED()             {return vname("saved")}
+function VAR_INPUT_LINE()        {return vname("input_line")}
+function VAR_KEYWORDS_TBL()      {return vname("keywords_tbl")}
 
 function vname(str,    _res) {
 	_res = npref_get()
-	return _res ? sprintf("_B_%slex_%s", _res, str) : sprintf("_B_lex_%s", str)
+	return _res ? sprintf("__LB_AWK__%slex_%s", _res, str) \
+		: sprintf("__LB_AWK__lex_%s", str)
 }
 function cname(str) {return (npref_get() str)}
 
@@ -236,7 +238,12 @@ function out_lex_io() {
 	out_line(sprintf("%s()\n{return %s}", fdecl("peek_ch"), VAR_PEEK_CH()))
 	out_line()
 	out_line("# return the position in the current line of input")
-	out_line(sprintf("%s()\n{return (%s-1)}", fdecl("get_pos"), VAR_LINE_POS()))
+	out_line(sprintf("%s()\n{return (%s-1)}", fdecl("get_line_pos"),
+		VAR_LINE_POS()))
+	out_line()
+	out_line("# return the position of the current token")
+	out_line(sprintf("%s()\n{return %s}", fdecl("get_tok_pos"),
+		VAR_TOK_POS()))
 	out_line()
 	out_line("# return the current line number")
 	out_line(sprintf("%s()\n{return %s}",
@@ -275,24 +282,6 @@ function out_lex_io() {
 	out_line("# see if what's in the lexer's write space is a keyword")
 	out_line(sprintf("%s()\n{return (%s in %s)}",
 		fdecl("is_saved_a_keyword"), VAR_SAVED(), VAR_KEYWORDS_TBL()))
-	out_line()
-	out_line("# generate position string")
-	out_line(sprintf("%s(last_tok_txt,    _str, _offs) {", \
-		fdecl("get_pos_str")))
-	tabs_inc()
-	out_line(sprintf("return %s(%s, %s(), last_tok_txt)", \
-		F_POS_STR_BLD(), VAR_LINE_STR(), F_GET_POS()))
-	tabs_dec()
-	out_line("}")
-	out_line(sprintf("%s(line_str, pos, last_tok_txt,    _str, _offs) {", \
-		fdecl("pos_str_build")))
-	tabs_inc()
-	out_line("_offs = (last_tok_txt) ? length(last_tok_txt) : 1")
-	out_line("_str = substr(line_str, 1, pos-_offs)")
-	out_line("gsub(\"[^[:space:]]|\\\\n\", \" \", _str)")
-	out_line("return (line_str (_str \"^\"))")
-	tabs_dec()
-	out_line("}")
 }
 # </out_input>
 
@@ -308,6 +297,7 @@ function out_state_get() {
 	out_line(sprintf("%s          %s() \\", VAR_CURR_TOK(), C_SEP()))
 	out_line(sprintf("%s          %s() \\", VAR_LINE_NUM(), C_SEP()))
 	out_line(sprintf("%s          %s() \\", VAR_LINE_POS(), C_SEP()))
+	out_line(sprintf("%s           %s() \\", VAR_TOK_POS(), C_SEP()))
 	out_line(sprintf("%s           %s() \\", VAR_PEEK_CH(), C_SEP()))
 	out_line(sprintf("%s   %s() \\", VAR_PEEKED_CH_CACHE(), C_SEP()))
 	out_line(sprintf("%s             %s() \\", VAR_SAVED(), C_SEP()))
@@ -327,9 +317,10 @@ function out_state_set() {
 	out_line(sprintf("%s          = _arr_st[4]", VAR_CURR_TOK()))
 	out_line(sprintf("%s          = _arr_st[5]", VAR_LINE_NUM()))
 	out_line(sprintf("%s          = _arr_st[6]", VAR_LINE_POS()))
-	out_line(sprintf("%s           = _arr_st[7]", VAR_PEEK_CH()))
-	out_line(sprintf("%s   = _arr_st[8]", VAR_PEEKED_CH_CACHE()))
-	out_line(sprintf("%s             = _arr_st[9]", VAR_SAVED()))
+	out_line(sprintf("%s           = _arr_st[7]", VAR_TOK_POS()))
+	out_line(sprintf("%s           = _arr_st[8]", VAR_PEEK_CH()))
+	out_line(sprintf("%s   = _arr_st[9]", VAR_PEEKED_CH_CACHE()))
+	out_line(sprintf("%s             = _arr_st[10]", VAR_SAVED()))
 	tabs_dec()
 	out_line("}")
 }
@@ -395,8 +386,10 @@ _map_symb, _map_act, _tree, _sym, _has_act, _if_tree, _n) {
 	out_line("while (1) {")
 	tabs_inc()
 
+	out_line(sprintf("%s = %s", VAR_TOK_POS(), VAR_LINE_POS()))
 	out_line(sprintf("%s = %s[%s()]",
 		VAR_CURR_CH_CLS_CACHE(), VAR_CH_TBL(), F_READ_CH()))
+	out_line()
 
 	lb_vect_to_map(_map_cls_chr, G_char_tbl_vect, 2, 1)
 	lb_vect_to_map(_map_symb, G_symbols_vect)
@@ -510,6 +503,7 @@ function out_init() {
 	out_line(sprintf("%s = \"%s\"", VAR_CURR_TOK(), TOK_ERR()))
 	out_line(sprintf("%s = 0", VAR_LINE_NUM()))
 	out_line(sprintf("%s = 0", VAR_LINE_POS()))
+	out_line(sprintf("%s = 0", VAR_TOK_POS()))
 	out_line(sprintf("%s = \"\"", VAR_PEEK_CH()))
 	out_line(sprintf("%s = \"\"", VAR_PEEKED_CH_CACHE()))
 	out_line(sprintf("%s = \"\"", VAR_SAVED()))
@@ -620,6 +614,14 @@ print "E.g. -vNamePrefix='foo_' will result in foo_lex_usr_get_line()"
 
 function on_version() {
 print sprintf("%s %s", SCRIPT_NAME(), SCRIPT_VERSION())
+}
+
+function has_input() {
+	return (vect_len(G_char_tbl_vect) \
+		|| vect_len(G_symbols_vect)   \
+		|| vect_len(G_keywords_vect)  \
+		|| vect_len(G_patterns_vect)  \
+		|| vect_len(G_actions_vect))
 }
 
 function on_begin() {

@@ -10,7 +10,7 @@
 
 # <script>
 function SCRIPT_NAME() {return "lex-first.awk"}
-function SCRIPT_VERSION() {return "1.41"}
+function SCRIPT_VERSION() {return "1.4.2"}
 # </script>
 
 # <misc>
@@ -28,12 +28,12 @@ function check_char_tbl_syntax() {
 }
 function save_char_tbl(    _i, _lo, _hi) {
 	# Here char ranges are expanded; anything else is saved as is.
-	
+
 	check_char_tbl_syntax()
 	if (match($1, RANGE())) {
 		_lo = ch_to_num(substr($1, 1, 1))
 		_hi = ch_to_num(substr($1, 3, 1))
-		
+
 		if (_lo < _hi) {
 			while (_lo <= _hi) {
 				$1 = num_to_ch(_lo)
@@ -57,7 +57,7 @@ function err_quit(msg) {
 function out_vect(vect,    _i, _end, _unj) {
 	# Output the fields of an vect structure separated by a tab.
 	# See inc_lex_lib.awk on why vect structures are special.
-	
+
 	_end = vect_len(vect)
 	for (_i = 1; _i <= _end; ++_i) {
 		unjoin(_unj, vect[_i])
@@ -68,7 +68,7 @@ function out_vect(vect,    _i, _end, _unj) {
 function out_table(label, vect) {
 	# Called to print all tables after they are processed and ready for the next
 	# stage.
-	
+
 	out_line(label)
 	tabs_inc()
 	out_vect(vect)
@@ -91,7 +91,7 @@ function symbols_to_ch_cls(    _set, _vect, _i, _end, _str, _ch_map, _ch, _n) {
 		if (!is_constant(_str))
 			vect_push(_vect, str_ch_at(_str, 1))
 	}
-	
+
 	lb_vect_make_set(_set, _vect)
 	_end = vect_len(_set)
 	for (_i = 1; _i <= _end; ++_i) {
@@ -101,6 +101,14 @@ function symbols_to_ch_cls(    _set, _vect, _i, _end, _str, _ch_map, _ch, _n) {
 				join(_set[_i], sprintf(CH_CLS_AUTO_GEN(), ++_n)))
 		}
 	}
+}
+
+function has_input() {
+	return (vect_len(G_char_tbl_vect) \
+		|| vect_len(G_symbols_vect)   \
+		|| vect_len(G_keywords_vect)  \
+		|| vect_len(G_patterns_vect)  \
+		|| vect_len(G_actions_vect))
 }
 
 function generate() {
@@ -131,7 +139,7 @@ function init() {
 
 function err_repeat() {err_quit(sprintf("multiple instances of '%s'", $1))}
 function set_save_char_tbl() {
-	if (!($1 in G_char_tbl_set)) {			
+	if (!($1 in G_char_tbl_set)) {
 		G_char_tbl_set[$1] = 1
 		save_char_tbl()
 	} else {
@@ -139,9 +147,13 @@ function set_save_char_tbl() {
 	}
 }
 
-function set_save_to(set, vect) {
-	if (!($1 in set)) {
-		set[$1] = 1
+function set_save_to(set, vect,    _i, _end, _str) {
+	_end = NF - 1
+	for (_i = 1; _i <= _end; ++_i)
+		_str = (_str ? (_str " " $(_i)) : $(_i))
+
+	if (!(_str in set)) {
+		set[_str] = 1
 		save_to(vect)
 	} else {
 		err_repeat()

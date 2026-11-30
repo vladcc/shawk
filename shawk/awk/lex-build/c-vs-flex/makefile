@@ -17,10 +17,10 @@ override CFLAGS+=-flto -Wall
 
 .PHONY: help
 help:
-	@echo make all            - makes, checks, and tests flex vs lex.c
-	@echo make all CFLAGS=-O3 - like above but with optimizations
-	@echo make awk            - makes, checks, and times the awk implementation
-	@echo make clean          - remove binaries
+	@echo 'make all            - makes, checks, and tests flex vs lex.c'
+	@echo 'make all CFLAGS=-O3 - like above but with optimizations'
+	@echo 'make awk            - make, check, and time the awk implementation'
+	@echo 'make clean          - remove binaries and test data'
 
 all: lexers input confirm tests
 

@@ -35,7 +35,7 @@ function lex_usr_get_number() {
 
 function lex_usr_on_unknown_ch() {
 	print sprintf("error: line %d, pos %d: unknown char '%s'",
-		lex_get_line_num(), lex_get_pos(), lex_curr_ch())
+		lex_get_line_num(), lex_get_line_pos(), lex_curr_ch())
 	return TOK_ERROR()
 }
 

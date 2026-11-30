@@ -38,7 +38,7 @@ function foo_lex_usr_get_number() {
 
 function foo_lex_usr_on_unknown_ch() {
 	print sprintf("error: line %d, pos %d: unknown char '%s'",
-		foo_lex_get_line_num(), foo_lex_get_pos(), foo_lex_curr_ch())
+		foo_lex_get_line_num(), foo_lex_get_line_pos(), foo_lex_curr_ch())
 	return FOO_TOK_ERROR()
 }
 
@@ -69,18 +69,19 @@ function assert(expr_val, expr_str) {
 		error_quit(sprintf("%s is false", expr_str))
 }
 
-function _state_get(    _1, _2, _3, _4, _5, _6, _7, _8, _9) {
-	return \
-	( \
-	_1 _FOO_LEX_SEP() \
-	_2 _FOO_LEX_SEP() \
-	_3 _FOO_LEX_SEP() \
-	_4 _FOO_LEX_SEP() \
-	_5 _FOO_LEX_SEP() \
-	_6 _FOO_LEX_SEP() \
-	_7 _FOO_LEX_SEP() \
-	_8 _FOO_LEX_SEP() \
-	_9 _FOO_LEX_SEP() \
+function _state_get(    _1, _2, _3, _4, _5, _6, _7, _8, _9, _10) {
+	return         \
+	(              \
+	_1  _FOO_LEX_SEP() \
+	_2  _FOO_LEX_SEP() \
+	_3  _FOO_LEX_SEP() \
+	_4  _FOO_LEX_SEP() \
+	_5  _FOO_LEX_SEP() \
+	_6  _FOO_LEX_SEP() \
+	_7  _FOO_LEX_SEP() \
+	_8  _FOO_LEX_SEP() \
+	_9  _FOO_LEX_SEP() \
+	_10 _FOO_LEX_SEP() \
 	)
 }
 
@@ -89,18 +90,17 @@ function process(    _st_local_a, _st_local_b, _st_lex) {
 	foo_lex_init()
 	foo_lex_next()
 
-	assert("=\n" == _B_foo_lex_line_str, "\"=\\n\" == _B_foo_lex_line_str")
-	assert("=" == _B_foo_lex_curr_ch, "\"=\" == _B_foo_lex_curr_ch")
-	assert(FOO_CH_CLS_AUTO_1_() == _B_foo_lex_curr_ch_cls_cache,
-		   "FOO_CH_CLS_AUTO_1_() == _B_foo_lex_curr_ch_cls_cache")
-	assert(FOO_TOK_EQ() == _B_foo_lex_curr_tok,
-		   "FOO_TOK_EQ() == _B_foo_lex_curr_tok")
-	assert(1 == _B_foo_lex_line_num, "1 == _B_foo_lex_line_num")
-	assert(2 == _B_foo_lex_line_pos, "2 == _B_foo_lex_line_pos")
-	assert("\n" == _B_foo_lex_peek_ch, "\"\\n\" == _B_foo_lex_peek_ch")
-	assert("\n" == _B_foo_lex_peeked_ch_cache,
-		   "\"\\n\" == _B_foo_lex_peeked_ch_cache")
-	assert("" == _B_foo_lex_saved, "\"\" == _B_foo_lex_saved")
+	assert("=\n" == __LB_AWK__foo_lex_line_str, "\"=\\n\" == __LB_AWK__foo_lex_line_str")
+	assert("=" == __LB_AWK__foo_lex_curr_ch, "\"=\" == __LB_AWK__foo_lex_curr_ch")
+	assert(FOO_CH_CLS_AUTO_1_() == __LB_AWK__foo_lex_curr_ch_cls_cache,
+		   "FOO_CH_CLS_AUTO_1_() == __LB_AWK__foo_lex_curr_ch_cls_cache")
+	assert(FOO_TOK_EQ() == __LB_AWK__foo_lex_curr_tok, "FOO_TOK_EQ() == __LB_AWK__foo_lex_curr_tok")
+	assert(1 == __LB_AWK__foo_lex_line_num, "1 == __LB_AWK__foo_lex_line_num")
+	assert(2 == __LB_AWK__foo_lex_line_pos, "2 == __LB_AWK__foo_lex_line_pos")
+	assert(1 == __LB_AWK__foo_lex_tok_pos, "1 == __LB_AWK__foo_lex_tok_pos")
+	assert("\n" == __LB_AWK__foo_lex_peek_ch, "\"\\n\" == __LB_AWK__foo_lex_peek_ch")
+	assert("\n" == __LB_AWK__foo_lex_peeked_ch_cache, "\"\\n\" == __LB_AWK__foo_lex_peeked_ch_cache")
+	assert("" == __LB_AWK__foo_lex_saved, "\"\" == __LB_AWK__foo_lex_saved")
 
 	_st_local_a = _state_get( \
 		"=\n",
@@ -109,6 +109,7 @@ function process(    _st_local_a, _st_local_b, _st_lex) {
 		FOO_TOK_EQ(),
 		1,
 		2,
+		1,
 		"\n",
 		"\n",
 		""                    \
@@ -117,54 +118,52 @@ function process(    _st_local_a, _st_local_b, _st_lex) {
 	assert(_st_local_a == _st_lex, "_st_local_a == _st_lex")
 
 	_st_local_b = _state_get(            \
-		_B_foo_lex_line_str          = "foo",
-		_B_foo_lex_curr_ch           = "!",
-		_B_foo_lex_curr_ch_cls_cache = 777,
-		_B_foo_lex_curr_tok          = "baz",
-		_B_foo_lex_line_num           = 1000,
-		_B_foo_lex_line_pos          = 2000,
-		_B_foo_lex_peek_ch           = "@",
-		_B_foo_lex_peeked_ch_cache   = "#",
-		_B_foo_lex_saved             = "zog" \
+		__LB_AWK__foo_lex_line_str          = "foo",
+		__LB_AWK__foo_lex_curr_ch           = "!",
+		__LB_AWK__foo_lex_curr_ch_cls_cache = 777,
+		__LB_AWK__foo_lex_curr_tok          = "baz",
+		__LB_AWK__foo_lex_line_num          = 1000,
+		__LB_AWK__foo_lex_line_pos          = 2000,
+		__LB_AWK__foo_lex_tok_pos           = 1990,
+		__LB_AWK__foo_lex_peek_ch           = "@",
+		__LB_AWK__foo_lex_peeked_ch_cache   = "#",
+		__LB_AWK__foo_lex_saved             = "zog" \
 	)
 	assert(_st_local_b != _st_lex, "_st_local_b != _st_lex")
 	_st_lex = foo_lex_state_get()
 	assert(_st_local_b == _st_lex, "_st_local_b == _st_lex")
 
-	assert("foo" == _B_foo_lex_line_str, "\"foo\" == _B_foo_lex_line_str")
-	assert("!" == _B_foo_lex_curr_ch, "\"!\" == _B_foo_lex_curr_ch")
-	assert(777 == _B_foo_lex_curr_ch_cls_cache,
-		   "777 == _B_foo_lex_curr_ch_cls_cache")
-	assert("baz" == _B_foo_lex_curr_tok,
-		   "\"baz\" == _B_foo_lex_curr_tok")
-	assert(1000 == _B_foo_lex_line_num, "1000 == _B_foo_lex_line_num")
-	assert(2000 == _B_foo_lex_line_pos, "2000 == _B_foo_lex_line_pos")
-	assert("@" == _B_foo_lex_peek_ch, "\"@\" == _B_foo_lex_peek_ch")
-	assert("#" == _B_foo_lex_peeked_ch_cache,
-			"\"#\" == _B_foo_lex_peeked_ch_cache")
-	assert("zog" == _B_foo_lex_saved, "\"zog\" == _B_foo_lex_saved")
+	assert("foo" == __LB_AWK__foo_lex_line_str, "\"foo\" == __LB_AWK__foo_lex_line_str")
+	assert("!" == __LB_AWK__foo_lex_curr_ch, "\"!\" == __LB_AWK__foo_lex_curr_ch")
+	assert(777 == __LB_AWK__foo_lex_curr_ch_cls_cache, "777 == __LB_AWK__foo_lex_curr_ch_cls_cache")
+	assert("baz" == __LB_AWK__foo_lex_curr_tok, "\"baz\" == __LB_AWK__foo_lex_curr_tok")
+	assert(1000 == __LB_AWK__foo_lex_line_num, "1000 == __LB_AWK__foo_lex_line_num")
+	assert(2000 == __LB_AWK__foo_lex_line_pos, "2000 == __LB_AWK__foo_lex_line_pos")
+	assert(1990 == __LB_AWK__foo_lex_tok_pos, "1990 == __LB_AWK__foo_lex_tok_pos")
+	assert("@" == __LB_AWK__foo_lex_peek_ch, "\"@\" == __LB_AWK__foo_lex_peek_ch")
+	assert("#" == __LB_AWK__foo_lex_peeked_ch_cache, "\"#\" == __LB_AWK__foo_lex_peeked_ch_cache")
+	assert("zog" == __LB_AWK__foo_lex_saved, "\"zog\" == __LB_AWK__foo_lex_saved")
 
 	foo_lex_state_set(_st_local_a)
 	_st_lex = foo_lex_state_get()
 	assert(_st_local_a == _st_lex, "_st_local_a == _st_lex")
 	assert(_st_local_b != _st_lex, "_st_local_b != _st_lex")
 
-	assert("=\n" == _B_foo_lex_line_str, "\"=\\n\" == _B_foo_lex_line_str")
-	assert("=" == _B_foo_lex_curr_ch, "\"=\" == _B_foo_lex_curr_ch")
-	assert(FOO_CH_CLS_AUTO_1_() == _B_foo_lex_curr_ch_cls_cache,
-		   "FOO_CH_CLS_AUTO_1_() == _B_foo_lex_curr_ch_cls_cache")
-	assert(FOO_TOK_EQ() == _B_foo_lex_curr_tok,
-		   "FOO_TOK_EQ() == _B_foo_lex_curr_tok")
-	assert(1 == _B_foo_lex_line_num, "1 == _B_foo_lex_line_num")
-	assert(2 == _B_foo_lex_line_pos, "2 == _B_foo_lex_line_pos")
-	assert("\n" == _B_foo_lex_peek_ch, "\"\\n\" == _B_foo_lex_peek_ch")
-	assert("\n" == _B_foo_lex_peeked_ch_cache,
-			"\"\\n\" == _B_foo_lex_peeked_ch_cache")
-	assert("" == _B_foo_lex_saved, "\"\" == _B_foo_lex_saved")
+	assert("=\n" == __LB_AWK__foo_lex_line_str, "\"=\\n\" == __LB_AWK__foo_lex_line_str")
+	assert("=" == __LB_AWK__foo_lex_curr_ch, "\"=\" == __LB_AWK__foo_lex_curr_ch")
+	assert(FOO_CH_CLS_AUTO_1_() == __LB_AWK__foo_lex_curr_ch_cls_cache,
+		   "FOO_CH_CLS_AUTO_1_() == __LB_AWK__foo_lex_curr_ch_cls_cache")
+	assert(FOO_TOK_EQ() == __LB_AWK__foo_lex_curr_tok, "FOO_TOK_EQ() == __LB_AWK__foo_lex_curr_tok")
+	assert(1 == __LB_AWK__foo_lex_line_num, "1 == __LB_AWK__foo_lex_line_num")
+	assert(2 == __LB_AWK__foo_lex_line_pos, "2 == __LB_AWK__foo_lex_line_pos")
+	assert(1 == __LB_AWK__foo_lex_tok_pos, "1 == __LB_AWK__foo_lex_tok_pos")
+	assert("\n" == __LB_AWK__foo_lex_peek_ch, "\"\\n\" == __LB_AWK__foo_lex_peek_ch")
+	assert("\n" == __LB_AWK__foo_lex_peeked_ch_cache, "\"\\n\" == __LB_AWK__foo_lex_peeked_ch_cache")
+	assert("" == __LB_AWK__foo_lex_saved, "\"\" == __LB_AWK__foo_lex_saved")
 }
 
-function set_file_name(str) {_B_file_name = str ? str : "/dev/stdin"}
-function get_file_name() {return _B_file_name}
+function set_file_name(str) {__LB_AWK__file_name = str ? str : "/dev/stdin"}
+function get_file_name() {return __LB_AWK__file_name}
 
 function init() {
 	# global variables for performance

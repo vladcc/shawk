@@ -2,12 +2,12 @@ lex-first.awk -- the lex-build front end
 
 I. General Framework
 
-Each stage of the generation is a separate awk script. If you'd like to generate
-a lexer in C from a description in input.lb:
+Each stage of the generation is a separate awk script. To generate a lexer in C
+from a description in input.lb:
 
 $ awk -f lex-first.awk input.lb | awk -f lex-c.awk
 
-Generally, the following lexing strategy is supposed to be used:
+The following lexing strategy is used:
 
 1. Classify characters - e.g. '(' is of class LPAR, '+' is of class PLUS, '0-9'
 are of class NUM, 'a-zA-z_' are of class WORD, etc. LPAR, PLUS, NUM, and WORD
@@ -21,8 +21,8 @@ is of which class.
 
 	2.2. Return the result of a user defined function. E.g. you've read a
 	character of class NUM and you know you need to read a numeric constant.
-	This is supposed to be achieved by calling a user function. The user defines
-	how numbers are read and evaluated, and returns TOK_NUM, or whatever the
+	This is achieved by calling a user function. There the user defines how
+	numbers are read and evaluated, and returns TOK_NUM, or whatever the
 	internal token representation is, to the lexer.
 
 	2.3. Perform a non-token action. E.g. you've read a '\n', bump up the line
@@ -41,16 +41,18 @@ II. Front End and Syntax
 
 1. Front End
 
-lex-first.awk is the front end script. It does very little - expands character
-ranges, generates automatic character classes so the user doesn't have to type
-them all, and makes sure tokens, keywords, etc. do not repeat.
+lex-first.awk is the front end. It does little: expands character ranges,
+generates automatic character classes so the user doesn't have to type them all,
+and makes sure tokens, keywords, etc. do not repeat.
 
 2. Syntax
 
 The front end and the back ends read the same form of syntax. It constitutes of
-five parts, each of which marked by a beginning delimiter and the string "end"
+six sections, each of which marked by a beginning delimiter and the string
+"end". No sections are mandatory. Of course, having all of them empty makes no
+sense. Which ones to have depends on what the user wants to achieve.
 
-The data for each data part is split into two fields - the first filed is all
+The data for each section is split into two fields - the first filed is all
 space delimited fields but the last, the second field is only the last space
 delimited field. E.g.
 
@@ -63,17 +65,13 @@ function call TOK_FCALL
 creates a token identified by the constant TOK_FCALL and the string
 "function call".
 
-This field separation is implied in the text below, including the syntax
-definitions. Note that it is useful mostly for the 'patterns' data part and can
-be safely ignored where it does not make sense.
+Comments can only appear outside of the sections and be full lines which begin
+with a '#', possibly preceded by white space. Empty lines are ignored.
 
-Comments can only appear outside of data parts and be full lines which
-begin with a '#', possibly preceded by white space. Empty lines are ignored.
+These sections are:
 
-These actual data parts are:
-
-2.1. char_tbl - contains the mapping for characters and their classes. It takes
-the form:
+2.1. char_tbl - contains the mapping for characters and their classes. Has the
+form:
 
 <char>|<char-range>|<char-esc>    <const>
 
@@ -105,7 +103,7 @@ char_tbl
         +       CH_CLS_PLUS
 end
 
-2.2. symbols - contains the list of multi character tokens. It takes the form:
+2.2. symbols - contains the list of multi character tokens. Has the form:
 <token>|<const>    <const>
 
 <token> is the literal token string without any quotes, e.g. +=
@@ -157,7 +155,7 @@ depends on the target language, but it's usually something like:
 function usr_read_id() {
 	lex_save_init() # zero out the save buffer
 	lex_save_ch()   # we know current char is of CH_CLS_WORD
-	
+
 	while (lex_is_next_ch_cls(CH_CLS_WORD)) {
 		lex_read()
 		lex_save_ch()
@@ -190,25 +188,35 @@ patterns
         number TOK_NUMBER
 end
 
-Not that these are place holders only. Nothing else is supposed to be done with
-them other than insert them in the token representation table, so when the user
-requests the string for TOK_ID, they get back "id". To actually read the id or
-number, a user defined function is called. See below.
+These are place holders only. Nothing else is supposed to be done with them
+other than insert them in the token representation table, so when the user
+requests the string for TOK_ID, they get back "id". To actually read an id or a
+number, a user defined function must be called. See 'actions'.
 
-2.5. actions - this is where character classes get associated with actions. The
+2.5. pseudo - this is where pseudo tokens intended for internal use in the lexer
+and/or parser are listed. The tokens are placeholders just like the ones in
+'patterns'. This section exists for convenience and gets merged with 'patterns'.
+It is not otherwise special in any way. Has the form:
+<string>    <const>
+
+Example:
+pseudo
+        foo    FOO
+        bar    BAR
+end
+
+2.6. actions - this is where character classes get associated with actions. The
 writer of the back end distinguishes between the different kinds of actions and
 handles them in accordance to their target language. Has the form:
 <const>    <fcall>|<special>|<const>
 
-The <const> in the first field is supposed to be a previously defined character
-class. It can be anything in the second field, as it'd be left for the writer to
-handle.
-<fcall>     represents a user callback. It is any string which ends in (),
+The <const> in the first field is a previously defined character class. It can
+be anything in the second field, as it'd be left for the writer to handle.
+<fcall>     represents a user callback. It is any string which ends with (),
 e.g. get_word()
-<special>   there are two special actions - next_ch and next_line. next_ch is
-supposed to represent moving on to the next character, and next_line,
-unsurprisingly, moving on to the next line. Both help specify now to handle
-spaces and new line characters.
+<special>   there are two special actions - next_ch and next_line. next_ch
+represents moving on to the next character, and next_line, unsurprisingly,
+moving on to the next line. The back end writer defines their implementation.
 
 Example:
 actions

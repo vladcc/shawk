@@ -28,8 +28,6 @@ run_tests_on_single_file ./lex_bsearch3.bin
 run_tests_on_single_file ./lex_ifs0.bin
 run_tests_on_single_file ./lex_ifs3.bin
 run_tests_state
-run_tests_str_pos awk -f ./awk/foo-lex.awk -vStrPos=1 -f ./awk/inc_foo_lex.awk
-run_tests_str_pos awk -f ./awk/lex.awk -vStrPos=1 -f ./awk/inc_lex.awk
 run_tests_together
 test_all #fcall
 test_awk #fcall
@@ -42,4 +40,5 @@ test_c_kw_len #fcall
 test_c_run_tests #fcall
 test_c_ver #fcall
 test_lex_first_ver #fcall
+test_no_input #fcall
 test_versions #fcall

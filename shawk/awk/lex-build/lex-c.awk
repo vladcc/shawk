@@ -15,7 +15,7 @@
 
 # <script>
 function SCRIPT_NAME() {return "lex-c.awk"}
-function SCRIPT_VERSION() {return "3.0"}
+function SCRIPT_VERSION() {return "3.1"}
 # </script>
 
 # <out_signature>
@@ -25,31 +25,32 @@ function out_signature() {
 # </out_signature>
 
 # <constant_names>
-function N_LEX_GET_CURR_CH() {return npref("lex_get_curr_ch")}
-function N_LEX_GET_CURR_TOK() {return npref("lex_get_curr_tok")}
+function N_LEX_GET_CURR_CH()        {return npref("lex_get_curr_ch")}
+function N_LEX_GET_CURR_TOK()       {return npref("lex_get_curr_tok")}
 function N_LEX_GET_INPUT_LINE_NUM() {return npref("lex_get_input_line_num")}
 function N_LEX_GET_INPUT_LINE_POS() {return npref("lex_get_input_line_pos")}
-function N_LEX_GET_SAVED() {return npref("lex_get_saved")}
-function N_LEX_GET_SAVED_LEN() {return npref("lex_get_saved_len")}
-function N_LEX_GET_USR_ARG() {return npref("lex_get_usr_arg")}
-function N_LEX_INIT() {return npref("lex_init")}
-function N_LEX_MATCH() {return npref("lex_match")}
-function N_LEX_NEXT() {return npref("lex_next")}
-function N_LEX_BUMP_LINE_NUM() {return npref("lex_bump_line_num")}
-function N_LEX_PEEK_CH() {return npref("lex_peek_ch")}
-function N_LEX_READ_CH() {return npref("lex_read_ch")}
-function N_LEX_SAVE_BEGIN() {return npref("lex_save_begin")}
-function N_LEX_SAVE_CH() {return npref("lex_save_ch")}
-function N_LEX_SAVE_CH_USR() {return npref("lex_save_ch_usr")}
-function N_LEX_SAVE_END() {return npref("lex_save_end")}
-function N_LEX_STATE() {return npref("lex_state")}
-function N_LEX_TOK_TO_STR() {return npref("lex_tok_to_str")}
-function N_LEX_USR_GET_INPUT() {return npref("lex_usr_get_input")}
-function N_LEX_USR_ON_UNKNOWN_CH() {return npref("lex_usr_on_unknown_ch")}
-function N_LEX_INIT_INFO() {return npref("lex_init_info")}
-function N_TOK_ID() {return npref("tok_id")}
-function N_LEX_KEYWORD_OR_BASE() {return npref("lex_keyword_or_base")}
-function N_CHAR_CLS() {return npref("char_cls")}
+function N_LEX_GET_INPUT_TOK_POS()  {return npref("lex_get_input_tok_pos")}
+function N_LEX_GET_SAVED()          {return npref("lex_get_saved")}
+function N_LEX_GET_SAVED_LEN()      {return npref("lex_get_saved_len")}
+function N_LEX_GET_USR_ARG()        {return npref("lex_get_usr_arg")}
+function N_LEX_INIT()               {return npref("lex_init")}
+function N_LEX_MATCH()              {return npref("lex_match")}
+function N_LEX_NEXT()               {return npref("lex_next")}
+function N_LEX_BUMP_LINE_NUM()      {return npref("lex_bump_line_num")}
+function N_LEX_PEEK_CH()            {return npref("lex_peek_ch")}
+function N_LEX_READ_CH()            {return npref("lex_read_ch")}
+function N_LEX_SAVE_BEGIN()         {return npref("lex_save_begin")}
+function N_LEX_SAVE_CH()            {return npref("lex_save_ch")}
+function N_LEX_SAVE_CH_USR()        {return npref("lex_save_ch_usr")}
+function N_LEX_SAVE_END()           {return npref("lex_save_end")}
+function N_LEX_STATE()              {return npref("lex_state")}
+function N_LEX_TOK_TO_STR()         {return npref("lex_tok_to_str")}
+function N_LEX_USR_GET_INPUT()      {return npref("lex_usr_get_input")}
+function N_LEX_USR_ON_UNKNOWN_CH()  {return npref("lex_usr_on_unknown_ch")}
+function N_LEX_INIT_INFO()          {return npref("lex_init_info")}
+function N_TOK_ID()                 {return npref("tok_id")}
+function N_LEX_KEYWORD_OR_BASE()    {return npref("lex_keyword_or_base")}
+function N_CHAR_CLS()               {return npref("char_cls")}
 # </constant_names>
 
 # <out_header>
@@ -121,8 +122,9 @@ function out_lex_define(    _set, _i, _end, _str) {
 	out_line(sprintf("typedef struct %s {", N_LEX_STATE()))
 	tabs_inc()
 	out_line("const char * input;")
-	out_line("unsigned int input_line_pos;")
 	out_line("unsigned int input_line_num;")
+	out_line("unsigned int input_line_pos;")
+	out_line("unsigned int input_tok_pos;")
 	out_line("int curr_ch;")
 	out_line(sprintf("%s curr_tok;", N_TOK_ID()))
 	out_line("unsigned int write_buff_pos;")
@@ -149,6 +151,7 @@ function out_lex_define(    _set, _i, _end, _str) {
 	tabs_inc()
 	out_line("++lex->input_line_num;")
 	out_line("lex->input_line_pos = 0;")
+	out_line("lex->input_tok_pos = 0;")
 	tabs_dec()
 	out_line("}")
 
@@ -212,15 +215,20 @@ function out_lex_define(    _set, _i, _end, _str) {
 		N_LEX_GET_USR_ARG(), N_LEX_STATE()))
 	out_line("{return lex->usr_arg;}")
 	out_line()
+	out_line("// get the number of the current input line")
+	out_line(sprintf("static inline unsigned int %s(%s * lex)",
+		N_LEX_GET_INPUT_LINE_NUM(), N_LEX_STATE()))
+	out_line("{return lex->input_line_num;}")
+	out_line()
 	out_line("// get the character position on the current input line")
 	out_line(sprintf("static inline unsigned int %s(%s * lex)",
 		N_LEX_GET_INPUT_LINE_POS(), N_LEX_STATE()))
 	out_line("{return lex->input_line_pos;}")
 	out_line()
-	out_line("// get the number of the current input line")
+	out_line("// get the character position of the token")
 	out_line(sprintf("static inline unsigned int %s(%s * lex)",
-		N_LEX_GET_INPUT_LINE_NUM(), N_LEX_STATE()))
-	out_line("{return lex->input_line_num;}")
+		N_LEX_GET_INPUT_TOK_POS(), N_LEX_STATE()))
+	out_line("{return lex->input_tok_pos;}")
 	out_line()
 	out_line("// get the last character the lexer read")
 	out_line(sprintf("static inline int %s(%s * lex)",
@@ -242,15 +250,16 @@ function out_lex_define(    _set, _i, _end, _str) {
 		N_LEX_INIT(), N_LEX_STATE(), N_LEX_INIT_INFO()))
 	out_line("{")
 	tabs_inc()
+	out_line("lex->usr_arg = init->usr_arg;")
+	out_line(sprintf("lex->input = %s(lex->usr_arg);", N_LEX_USR_GET_INPUT()))
+	out_line("lex->input_line_num = 1;")
 	out_line("lex->input_line_pos = 0;")
+	out_line("lex->input_tok_pos = 0;")
 	out_line("lex->curr_ch = -1;")
 	out_line(sprintf("lex->curr_tok = %s;", TOK_ERR_ENUM()))
-	out_line("lex->input_line_num = 1;")
-	out_line("lex->usr_arg = init->usr_arg;")
-	out_line("lex->write_buff = init->write_buff;")
-	out_line("lex->write_buff_len = init->write_buff_len;")
 	out_line("lex->write_buff_pos = 0;")
-	out_line(sprintf("lex->input = %s(lex->usr_arg);", N_LEX_USR_GET_INPUT()))
+	out_line("lex->write_buff_len = init->write_buff_len;")
+	out_line("lex->write_buff = init->write_buff;")
 	tabs_dec()
 	out_line("}")
 	out_line("// </lex_static_inline>")
@@ -684,6 +693,7 @@ _map_symb, _map_act, _tree, _tmp, _cls_bias) {
 		out_line()
 	}
 
+	out_line("lex->input_tok_pos = lex->input_line_pos;")
 	out_line("switch (cls)")
 	out_line("{")
 	tabs_inc()
@@ -1253,6 +1263,14 @@ function on_version() {
 print sprintf("%s %s", SCRIPT_NAME(), SCRIPT_VERSION())
 }
 
+function has_input() {
+	return (vect_len(G_char_tbl_vect) \
+		|| vect_len(G_symbols_vect)   \
+		|| vect_len(G_keywords_vect)  \
+		|| vect_len(G_patterns_vect)  \
+		|| vect_len(G_actions_vect))
+}
+
 function on_begin() {
 	lex_lib_is_included()
 
@@ -1283,11 +1301,11 @@ BEGIN {lex_lib_is_included()}
 # </misc>
 # <lb_common>
 # Common lex-build functionality
-# v1.2
+# v1.4
 
 # Author: Vladimir Dinev
 # vld.dinev@gmail.com
-# 2022-03-20
+# 2026-11-29
 
 # <misc>
 function join(a, b) {return (a SUBSEP b)}
@@ -1333,7 +1351,7 @@ function lb_vect_to_array(arr_dest, vect_src) {
 function lb_vect_make_set(set_out, vect_in, fld,    _i, _end, _split) {
 	if (!fld)
 		fld = 1
-	
+
 	eos_init(set_out)
 	_end = vect_len(vect_in)
 	for (_i = 1; _i <= _end; ++_i) {
@@ -1351,11 +1369,11 @@ function lb_vect_to_map(map_out, vect_in, field_ind, field_val,
 		field_ind = 1
 		field_val = 2
 	}
-	
+
 	_end = vect_len(vect_in)
 	for (_i = 1; _i <= _end; ++_i) {
 		unjoin(_arr, vect_in[_i])
-		map_out[_arr[field_ind]] = _arr[field_val] 
+		map_out[_arr[field_ind]] = _arr[field_val]
 	}
 }
 # <lb_vect>
@@ -1430,9 +1448,9 @@ function is_constant(str) {
 }
 
 function is_range_word(str) {
-	# Used to separate the input delimiters from the actual input.	
+	# Used to separate the input delimiters from the actual input.
 	return (END_() == str || CHAR_TBL() == str || SYMBOLS() == str ||
-	KEYWORDS() == str || PATTERNS() == str || ACTIONS() == str) 
+	KEYWORDS() == str || PATTERNS() == str || ACTIONS() == str)
 }
 
 function npref_constants(vect, ind, pref,    _i, _end, _arr, _str) {
@@ -1463,6 +1481,7 @@ function SYMBOLS()  {return "symbols"}
 function KEYWORDS() {return "keywords"}
 function PATTERNS() {return "patterns"}
 function ACTIONS()  {return "actions"}
+function PSEUDO()   {return "pseudo"}
 
 # Main awk loop. on_*() are defined by the user. From the user's standpoint
 # parsing is event driven.
@@ -1492,23 +1511,79 @@ print "-vHelp=1    - print this screen"
 }
 
 function on_else() {err_quit(sprintf("'%s' unknown", $0))}
+function is_edge() {
+	return (CHAR_TBL() == $1 \
+		|| SYMBOLS()   == $1 \
+		|| KEYWORDS()  == $1 \
+		|| PATTERNS()  == $1 \
+		|| PSEUDO()    == $1 \
+		|| ACTIONS()   == $1 \
+		|| END_()      == $1)
+}
+function data_or_err() {
+	if (NF < 2)
+		err_quit("input line must have at least two fields")
+}
 
 # Call this in on_begin(); produces an error if lex_lib.awk is not included.
 function lex_lib_is_included() {}
 
 BEGIN {lib_init(); on_begin()}
-$0 == CHAR_TBL(), $0 == END_() {on_char_tbl(); next}
-$0 == SYMBOLS(), $0 == END_()  {on_symbols(); next}
-$0 == KEYWORDS(), $0 == END_() {on_keywords(); next}
-$0 == PATTERNS(), $0 == END_() {on_patterns(); next}
-$0 == ACTIONS(), $0 == END_()  {on_actions(); next}
+$0 == CHAR_TBL(), $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_char_tbl()
+	next
+}
+$0 == SYMBOLS(),  $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_symbols()
+	next
+}
+$0 == KEYWORDS(), $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_keywords()
+	next
+}
+$0 == PATTERNS(), $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_patterns()
+	next
+}
+$0 == PSEUDO(),   $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	# merge with the patterns
+	on_patterns()
+	next
+}
+$0 == ACTIONS(),  $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_actions()
+	next
+}
+
 $0 ~ /^[[:space:]]*$/ {next} # ignore empty lines
 $0 ~ /^[[:space:]]*#/ {next} # ignore comments
 {on_else()}
 
 END {
-	if (!should_skip_end())
-		on_end()
+	if (!should_skip_end()) {
+		if (has_input())
+			on_end()
+		else
+			error_quit("no input")
+	}
 }
 # </base>
 # </lb_common>

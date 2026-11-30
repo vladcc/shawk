@@ -1,10 +1,10 @@
 # <lb_common>
 # Common lex-build functionality
-# v1.2
+# v1.4
 
 # Author: Vladimir Dinev
 # vld.dinev@gmail.com
-# 2022-03-20
+# 2026-11-29
 
 # <misc>
 function join(a, b) {return (a SUBSEP b)}
@@ -50,7 +50,7 @@ function lb_vect_to_array(arr_dest, vect_src) {
 function lb_vect_make_set(set_out, vect_in, fld,    _i, _end, _split) {
 	if (!fld)
 		fld = 1
-	
+
 	eos_init(set_out)
 	_end = vect_len(vect_in)
 	for (_i = 1; _i <= _end; ++_i) {
@@ -68,11 +68,11 @@ function lb_vect_to_map(map_out, vect_in, field_ind, field_val,
 		field_ind = 1
 		field_val = 2
 	}
-	
+
 	_end = vect_len(vect_in)
 	for (_i = 1; _i <= _end; ++_i) {
 		unjoin(_arr, vect_in[_i])
-		map_out[_arr[field_ind]] = _arr[field_val] 
+		map_out[_arr[field_ind]] = _arr[field_val]
 	}
 }
 # <lb_vect>
@@ -147,9 +147,9 @@ function is_constant(str) {
 }
 
 function is_range_word(str) {
-	# Used to separate the input delimiters from the actual input.	
+	# Used to separate the input delimiters from the actual input.
 	return (END_() == str || CHAR_TBL() == str || SYMBOLS() == str ||
-	KEYWORDS() == str || PATTERNS() == str || ACTIONS() == str) 
+	KEYWORDS() == str || PATTERNS() == str || ACTIONS() == str)
 }
 
 function npref_constants(vect, ind, pref,    _i, _end, _arr, _str) {
@@ -180,6 +180,7 @@ function SYMBOLS()  {return "symbols"}
 function KEYWORDS() {return "keywords"}
 function PATTERNS() {return "patterns"}
 function ACTIONS()  {return "actions"}
+function PSEUDO()   {return "pseudo"}
 
 # Main awk loop. on_*() are defined by the user. From the user's standpoint
 # parsing is event driven.
@@ -209,23 +210,79 @@ print "-vHelp=1    - print this screen"
 }
 
 function on_else() {err_quit(sprintf("'%s' unknown", $0))}
+function is_edge() {
+	return (CHAR_TBL() == $1 \
+		|| SYMBOLS()   == $1 \
+		|| KEYWORDS()  == $1 \
+		|| PATTERNS()  == $1 \
+		|| PSEUDO()    == $1 \
+		|| ACTIONS()   == $1 \
+		|| END_()      == $1)
+}
+function data_or_err() {
+	if (NF < 2)
+		err_quit("input line must have at least two fields")
+}
 
 # Call this in on_begin(); produces an error if lex_lib.awk is not included.
 function lex_lib_is_included() {}
 
 BEGIN {lib_init(); on_begin()}
-$0 == CHAR_TBL(), $0 == END_() {on_char_tbl(); next}
-$0 == SYMBOLS(), $0 == END_()  {on_symbols(); next}
-$0 == KEYWORDS(), $0 == END_() {on_keywords(); next}
-$0 == PATTERNS(), $0 == END_() {on_patterns(); next}
-$0 == ACTIONS(), $0 == END_()  {on_actions(); next}
+$0 == CHAR_TBL(), $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_char_tbl()
+	next
+}
+$0 == SYMBOLS(),  $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_symbols()
+	next
+}
+$0 == KEYWORDS(), $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_keywords()
+	next
+}
+$0 == PATTERNS(), $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_patterns()
+	next
+}
+$0 == PSEUDO(),   $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	# merge with the patterns
+	on_patterns()
+	next
+}
+$0 == ACTIONS(),  $0 == END_() {
+	if (is_edge())
+		next
+	data_or_err()
+	on_actions()
+	next
+}
+
 $0 ~ /^[[:space:]]*$/ {next} # ignore empty lines
 $0 ~ /^[[:space:]]*#/ {next} # ignore comments
 {on_else()}
 
 END {
-	if (!should_skip_end())
-		on_end()
+	if (!should_skip_end()) {
+		if (has_input())
+			on_end()
+		else
+			error_quit("no input")
+	}
 }
 # </base>
 # </lb_common>

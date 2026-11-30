@@ -44,6 +44,11 @@ patterns
 	function call TOK_FCALL
 end
 
+pseudo
+	foo bar FOO_BAR
+	foo baz FOO_BAZ
+end
+
 actions
 	CH_CLS_SPACE    next_ch
 	CH_CLS_NEW_LINE next_line

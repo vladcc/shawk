@@ -38,7 +38,7 @@ function lex_usr_get_number() {
 
 function lex_usr_on_unknown_ch() {
 	print sprintf("error: line %d, pos %d: unknown char '%s'",
-		lex_get_line_num(), lex_get_pos(), lex_curr_ch())
+		lex_get_line_num(), lex_get_line_pos(), lex_curr_ch())
 	return TOK_ERROR()
 }
 
@@ -91,46 +91,22 @@ function __lex_process(    _tok, _ccls, _ncls) {
 		if ((__lex_G_CONST_tok_id == _tok) || (__lex_G_CONST_tok_num == _tok)) {
 			print sprintf("'%s' '%s' line %d, pos %d",
 				lex_curr_tok(), lex_get_saved(),
-				lex_get_line_num(), lex_get_pos())
+				lex_get_line_num(), lex_get_line_pos())
+				
+			print sprintf("'%s' '%s' line %d, pos %d",
+				lex_curr_tok(), lex_get_saved(),
+				lex_get_line_num(), lex_get_tok_pos())
 		} else {
 			print sprintf("'%s' line %d, pos %d",
-				lex_curr_tok(), lex_get_line_num(), lex_get_pos())
+				lex_curr_tok(), lex_get_line_num(), lex_get_line_pos())
+				
+			print sprintf("'%s' line %d, pos %d",
+				lex_curr_tok(), lex_get_line_num(), lex_get_tok_pos())
 		}
 	}
 
 	# make sure spaces in token strings are handled correctly
 	print sprintf("'%s'", TOK_FCALL())
-}
-
-function __lex_str_pos(    _tok, _txt, _pos) {
-	lex_init()
-	while ((_tok = lex_next()) != __lex_G_CONST_tok_eoi) {
-
-		if ((__lex_G_CONST_tok_id == _tok) || (__lex_G_CONST_tok_num == _tok))
-			_txt = lex_get_saved()
-		else if (__lex_G_CONST_tok_err == _tok)
-			_txt = "x" # single character
-		else
-			_txt = _tok
-
-		print sprintf("line %d, pos %d:", lex_get_line_num(), lex_get_pos())
-		print lex_get_pos_str()
-
-		_pos = lex_get_pos() - length(_txt) + 1
-		print sprintf("line %d, pos %d:", lex_get_line_num(), _pos)
-		print lex_get_pos_str(_txt)
-	}
-
-	# make sure no empty line is read
-	lex_next()
-	print sprintf("line %d, pos %d:", lex_get_line_num(), lex_get_pos())
-	print lex_get_pos_str()
-	lex_next()
-	print sprintf("line %d, pos %d:", lex_get_line_num(), lex_get_pos())
-	print lex_get_pos_str()
-	lex_next()
-	print sprintf("line %d, pos %d:", lex_get_line_num(), lex_get_pos())
-	print lex_get_pos_str()
 }
 
 function __lex_assert(expr, which) {
@@ -143,7 +119,7 @@ function __lex_assert(expr, which) {
 function __lex_peek_1(    _a) {
 	lex_init()
 
-	__lex_assert(lex_get_pos() == 0, ++_a)
+	__lex_assert(lex_get_line_pos() == 0, ++_a)
 	__lex_assert(lex_get_line_num() == 1, ++_a)
 	__lex_assert(lex_curr_ch() == "", ++_a)
 	__lex_assert(lex_peek_ch() == "", ++_a)
@@ -151,61 +127,61 @@ function __lex_peek_1(    _a) {
 	__lex_assert(lex_read_ch() == "f", ++_a)
 	__lex_assert(lex_curr_ch() == "f", ++_a)
 	__lex_assert(lex_peek_ch() == "o", ++_a)
-	__lex_assert(lex_get_pos() == 1, ++_a)
+	__lex_assert(lex_get_line_pos() == 1, ++_a)
 	__lex_assert(lex_get_line_num() == 1, ++_a)
 
 	__lex_assert(lex_read_ch() == "o", ++_a)
 	__lex_assert(lex_curr_ch() == "o", ++_a)
 	__lex_assert(lex_peek_ch() == "_", ++_a)
-	__lex_assert(lex_get_pos() == 2, ++_a)
+	__lex_assert(lex_get_line_pos() == 2, ++_a)
 	__lex_assert(lex_get_line_num() == 1, ++_a)
 
 	__lex_assert(lex_read_ch() == "_", ++_a)
 	__lex_assert(lex_curr_ch() == "_", ++_a)
 	__lex_assert(lex_peek_ch() == "\n", ++_a)
-	__lex_assert(lex_get_pos() == 3, ++_a)
+	__lex_assert(lex_get_line_pos() == 3, ++_a)
 	__lex_assert(lex_get_line_num() == 1, ++_a)
 
 	__lex_assert(lex_read_ch() == "\n", ++_a)
 	__lex_assert(lex_curr_ch() == "\n", ++_a)
 	__lex_assert(lex_peek_ch() == "F", ++_a)
-	__lex_assert(lex_get_pos() == 0, ++_a)
+	__lex_assert(lex_get_line_pos() == 0, ++_a)
 	__lex_assert(lex_get_line_num() == 2, ++_a)
 
 	__lex_assert(lex_read_ch() == "F", ++_a)
 	__lex_assert(lex_curr_ch() == "F", ++_a)
 	__lex_assert(lex_peek_ch() == "O", ++_a)
-	__lex_assert(lex_get_pos() == 1, ++_a)
+	__lex_assert(lex_get_line_pos() == 1, ++_a)
 	__lex_assert(lex_get_line_num() == 2, ++_a)
 
 	__lex_assert(lex_read_ch() == "O", ++_a)
 	__lex_assert(lex_curr_ch() == "O", ++_a)
 	__lex_assert(lex_peek_ch() == "_", ++_a)
-	__lex_assert(lex_get_pos() == 2, ++_a)
+	__lex_assert(lex_get_line_pos() == 2, ++_a)
 	__lex_assert(lex_get_line_num() == 2, ++_a)
 
 	__lex_assert(lex_read_ch() == "_", ++_a)
 	__lex_assert(lex_curr_ch() == "_", ++_a)
 	__lex_assert(lex_peek_ch() == "\n", ++_a)
-	__lex_assert(lex_get_pos() == 3, ++_a)
+	__lex_assert(lex_get_line_pos() == 3, ++_a)
 	__lex_assert(lex_get_line_num() == 2, ++_a)
 
 	__lex_assert(lex_read_ch() == "\n", ++_a)
 	__lex_assert(lex_curr_ch() == "\n", ++_a)
 	__lex_assert(lex_peek_ch() == "", ++_a)
-	__lex_assert(lex_get_pos() == 4, ++_a)
+	__lex_assert(lex_get_line_pos() == 4, ++_a)
 	__lex_assert(lex_get_line_num() == 2, ++_a)
 
 	__lex_assert(lex_read_ch() == "", ++_a)
 	__lex_assert(lex_curr_ch() == "", ++_a)
 	__lex_assert(lex_peek_ch() == "", ++_a)
-	__lex_assert(lex_get_pos() == 4, ++_a)
+	__lex_assert(lex_get_line_pos() == 4, ++_a)
 	__lex_assert(lex_get_line_num() == 2, ++_a)
 
 	__lex_assert(lex_read_ch() == "", ++_a)
 	__lex_assert(lex_curr_ch() == "", ++_a)
 	__lex_assert(lex_peek_ch() == "", ++_a)
-	__lex_assert(lex_get_pos() == 4, ++_a)
+	__lex_assert(lex_get_line_pos() == 4, ++_a)
 	__lex_assert(lex_get_line_num() == 2, ++_a)
 }
 
@@ -215,7 +191,7 @@ function __lex_peek_2(    _a, _tok) {
 	_tok = lex_next()
 	__lex_assert(TOK_ID() == _tok, ++_a)
 	__lex_assert("fo_" == lex_get_saved(), ++_a)
-	__lex_assert(lex_get_pos() == 3, ++_a)
+	__lex_assert(lex_get_line_pos() == 3, ++_a)
 	__lex_assert(lex_get_line_num() == 1, ++_a)
 	__lex_assert(lex_curr_ch() == "_", ++_a)
 	__lex_assert(lex_peek_ch() == "\n", ++_a)
@@ -224,12 +200,12 @@ function __lex_peek_2(    _a, _tok) {
 	__lex_assert(lex_read_ch() == "\n", ++_a)
 	__lex_assert(lex_curr_ch() == "\n", ++_a)
 	__lex_assert(lex_peek_ch() == "F", ++_a)
-	__lex_assert(lex_get_pos() == 0, ++_a)
+	__lex_assert(lex_get_line_pos() == 0, ++_a)
 	__lex_assert(lex_get_line_num() == 2, ++_a)
 }
 
-function __lex_set_file_name(str) {_B_file_name = str ? str : "/dev/stdin"}
-function __lex_get_file_name() {return _B_file_name}
+function __lex_set_file_name(str) {__LB_AWK__file_name = str ? str : "/dev/stdin"}
+function __lex_get_file_name() {return __LB_AWK__file_name}
 
 function __lex_init() {
 	# global variables for performance
@@ -253,9 +229,7 @@ function __lex_main(    _i, _fname) {
 			ARGV[_i] = ""
 
 			__lex_set_file_name(_fname)
-			if (StrPos)
-				__lex_str_pos()
-			else if (1 == Peek)
+			if (1 == Peek)
 				__lex_peek_1()
 			else if (2 == Peek)
 				__lex_peek_2()

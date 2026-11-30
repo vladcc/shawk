@@ -1,3 +1,26 @@
+2026-11-30
+	lb_lib_common.awk 1.4
+	skips the edges of the ranges
+	raises an error if an input line has less than two fields
+	raises an error if there is no input
+
+	lex-first.awk 1.4.2
+	checks if any input has been read
+	supports a pseudo .. end section; merges it with the patterns
+	the token name is now all fields except the last one
+
+	lex-awk.awk 4.0
+	checks if any input has been read
+	lex_get_tok_pos() added
+	static variables now prefixed with __LB_AWK__ instead of _B_
+	incompatibility:
+	lex_get_pos() -> lex_get_line_pos()
+	lex_*pos_str*() removed
+
+	lex-c.awk 3.1
+	checks if any input has been read
+	lex_get_tok_pos() added
+
 2026-06-07
 	lex-awk.awk 3.0
 	incompatibility:

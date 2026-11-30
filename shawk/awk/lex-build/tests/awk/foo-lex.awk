@@ -38,7 +38,7 @@ function foo_lex_usr_get_number() {
 
 function foo_lex_usr_on_unknown_ch() {
 	print sprintf("error: line %d, pos %d: unknown char '%s'",
-		foo_lex_get_line_num(), foo_lex_get_pos(), foo_lex_curr_ch())
+		foo_lex_get_line_num(), foo_lex_get_line_pos(), foo_lex_curr_ch())
 	return FOO_TOK_ERROR()
 }
 
@@ -92,49 +92,24 @@ function __foo_lex_process(    _tok, _ccls, _ncls) {
 			(__foo_lex_G_CONST_tok_num == _tok)) {
 			print sprintf("'%s' '%s' line %d, pos %d",
 				foo_lex_curr_tok(), foo_lex_get_saved(),
-				foo_lex_get_line_num(), foo_lex_get_pos())
+				foo_lex_get_line_num(), foo_lex_get_line_pos())
+				
+			print sprintf("'%s' '%s' line %d, pos %d",
+				foo_lex_curr_tok(), foo_lex_get_saved(),
+				foo_lex_get_line_num(), foo_lex_get_tok_pos())
 		} else {
 			print sprintf("'%s' line %d, pos %d",
-				foo_lex_curr_tok(), foo_lex_get_line_num(), foo_lex_get_pos())
+				foo_lex_curr_tok(), foo_lex_get_line_num(),
+				foo_lex_get_line_pos())
+				
+			print sprintf("'%s' line %d, pos %d",
+				foo_lex_curr_tok(), foo_lex_get_line_num(),
+				foo_lex_get_tok_pos())
 		}
 	}
 
 	# make sure spaces in token strings are handled correctly
 	print sprintf("'%s'", FOO_TOK_FCALL())
-}
-
-function __foo_lex_str_pos(    _tok, _txt, _pos) {
-	foo_lex_init()
-	while ((_tok = foo_lex_next()) != __foo_lex_G_CONST_tok_eoi) {
-
-		if ((__foo_lex_G_CONST_tok_id == _tok) ||
-			(__foo_lex_G_CONST_tok_num == _tok)) {
-			_txt = foo_lex_get_saved()
-		} else if (__foo_lex_G_CONST_tok_err == _tok) {
-			_txt = "x" # single character
-		} else {
-			_txt = _tok
-		}
-
-		print sprintf("line %d, pos %d:",
-			foo_lex_get_line_num(), foo_lex_get_pos())
-		print foo_lex_get_pos_str()
-
-		_pos = foo_lex_get_pos() - length(_txt) + 1
-		print sprintf("line %d, pos %d:", foo_lex_get_line_num(), _pos)
-		print foo_lex_get_pos_str(_txt)
-	}
-
-	# make sure no empty line is read
-	foo_lex_next()
-	print sprintf("line %d, pos %d:", foo_lex_get_line_num(), foo_lex_get_pos())
-	print foo_lex_get_pos_str()
-	foo_lex_next()
-	print sprintf("line %d, pos %d:", foo_lex_get_line_num(), foo_lex_get_pos())
-	print foo_lex_get_pos_str()
-	foo_lex_next()
-	print sprintf("line %d, pos %d:", foo_lex_get_line_num(), foo_lex_get_pos())
-	print foo_lex_get_pos_str()
 }
 
 function __foo_lex_assert(expr, which) {
@@ -147,7 +122,7 @@ function __foo_lex_assert(expr, which) {
 function __foo_lex_peek_1(    _a) {
 	foo_lex_init()
 
-	__foo_lex_assert(foo_lex_get_pos() == 0, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 0, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 1, ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "", ++_a)
@@ -155,61 +130,61 @@ function __foo_lex_peek_1(    _a) {
 	__foo_lex_assert(foo_lex_read_ch() == "f", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "f", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "o", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 1, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 1, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 1, ++_a)
 
 	__foo_lex_assert(foo_lex_read_ch() == "o", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "o", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "_", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 2, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 2, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 1, ++_a)
 
 	__foo_lex_assert(foo_lex_read_ch() == "_", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "_", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "\n", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 3, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 3, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 1, ++_a)
 
 	__foo_lex_assert(foo_lex_read_ch() == "\n", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "\n", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "F", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 0, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 0, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 2, ++_a)
 
 	__foo_lex_assert(foo_lex_read_ch() == "F", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "F", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "O", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 1, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 1, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 2, ++_a)
 
 	__foo_lex_assert(foo_lex_read_ch() == "O", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "O", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "_", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 2, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 2, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 2, ++_a)
 
 	__foo_lex_assert(foo_lex_read_ch() == "_", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "_", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "\n", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 3, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 3, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 2, ++_a)
 
 	__foo_lex_assert(foo_lex_read_ch() == "\n", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "\n", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 4, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 4, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 2, ++_a)
 
 	__foo_lex_assert(foo_lex_read_ch() == "", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 4, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 4, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 2, ++_a)
 
 	__foo_lex_assert(foo_lex_read_ch() == "", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 4, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 4, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 2, ++_a)
 }
 
@@ -219,7 +194,7 @@ function __foo_lex_peek_2(    _a, _tok) {
 	_tok = foo_lex_next()
 	__foo_lex_assert(FOO_TOK_ID() == _tok, ++_a)
 	__foo_lex_assert("fo_" == foo_lex_get_saved(), ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 3, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 3, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 1, ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "_", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "\n", ++_a)
@@ -228,12 +203,14 @@ function __foo_lex_peek_2(    _a, _tok) {
 	__foo_lex_assert(foo_lex_read_ch() == "\n", ++_a)
 	__foo_lex_assert(foo_lex_curr_ch() == "\n", ++_a)
 	__foo_lex_assert(foo_lex_peek_ch() == "F", ++_a)
-	__foo_lex_assert(foo_lex_get_pos() == 0, ++_a)
+	__foo_lex_assert(foo_lex_get_line_pos() == 0, ++_a)
 	__foo_lex_assert(foo_lex_get_line_num() == 2, ++_a)
 }
 
-function __foo_lex_set_file_name(str) {_B_file_name = str ? str : "/dev/stdin"}
-function __foo_lex_get_file_name() {return _B_file_name}
+function __foo_lex_set_file_name(str) {
+__LB_AWK__file_name = str ? str : "/dev/stdin"
+}
+function __foo_lex_get_file_name() {return __LB_AWK__file_name}
 
 function __foo_lex_init() {
 	# global variables for performance
@@ -257,9 +234,7 @@ function __foo_lex_main(    _i, _fname) {
 			ARGV[_i] = ""
 
 			__foo_lex_set_file_name(_fname)
-			if (StrPos)
-				__foo_lex_str_pos()
-			else if (1 == Peek)
+			if (1 == Peek)
 				__foo_lex_peek_1()
 			else if (2 == Peek)
 				__foo_lex_peek_2()

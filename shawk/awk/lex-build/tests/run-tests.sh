@@ -20,20 +20,12 @@ function run_tests_on_single_file
 	done
 }
 
-function run_tests_str_pos
-{
-	local L_EXEC="$@"
-	local L_INPUT="$(make_input_name str_pos)"
-	local L_ACCEPT="$(make_accept_name str_pos)"
-	eval_success "diff <($L_EXEC $L_INPUT) $L_ACCEPT"
-}
-
 function run_tests_state
 {
 	eval_success "$G_AWK -f ./awk/lex-state.awk -f ./awk/inc_lex.awk" \
-		"$(make_input_name str_pos)"
+		"$(make_input_name awk_lex_state)"
 	eval_success "$G_AWK -f ./awk/foo-lex-state.awk -f ./awk/inc_foo_lex.awk" \
-		"$(make_input_name str_pos)"
+		"$(make_input_name awk_lex_state)"
 }
 
 function run_tests_together
@@ -47,16 +39,18 @@ function run_tests_together
 	local L_NUM_NAMED=""
 	local L_NUM_NONE=""
 
-	L_NUM_STATIC="$(grep -c _B_ ./awk/inc_lex.awk)"
-	L_NUM_NAMED="$(grep _B_ ./awk/inc_lex.awk | grep -c _B_lex)"
-	L_NUM_NONE="$(grep _B_ ./awk/inc_lex.awk | grep -vc _B_lex)"
+	L_NUM_STATIC="$(grep -c __LB_AWK__ ./awk/inc_lex.awk)"
+	L_NUM_NAMED="$(grep __LB_AWK__ ./awk/inc_lex.awk | grep -c __LB_AWK__lex)"
+	L_NUM_NONE="$(grep __LB_AWK__ ./awk/inc_lex.awk | grep -vc __LB_AWK__lex)"
 	eval_success "[ $L_NUM_STATIC -gt 0 ]"
 	eval_success "[ $L_NUM_STATIC -eq $L_NUM_NAMED ]"
 	eval_success "[ $L_NUM_NONE -eq 0 ]"
 
-	L_NUM_STATIC="$(grep -c _B_ ./awk/inc_foo_lex.awk)"
-	L_NUM_NAMED="$(grep _B_ ./awk/inc_foo_lex.awk | grep -c _B_foo_lex)"
-	L_NUM_NONE="$(grep _B_ ./awk/inc_foo_lex.awk | grep -vc _B_foo_lex)"
+	L_NUM_STATIC="$(grep -c __LB_AWK__ ./awk/inc_foo_lex.awk)"
+	L_NUM_NAMED="$(grep __LB_AWK__ ./awk/inc_foo_lex.awk \
+		| grep -c __LB_AWK__foo_lex)"
+	L_NUM_NONE="$(grep __LB_AWK__ ./awk/inc_foo_lex.awk \
+		| grep -vc __LB_AWK__foo_lex)"
 	eval_success "[ $L_NUM_STATIC -gt 0 ]"
 	eval_success "[ $L_NUM_STATIC -eq $L_NUM_NAMED ]"
 	eval_success "[ $L_NUM_NONE -eq 0 ]"
@@ -116,7 +110,7 @@ function eval_success
 # <awk>
 function test_awk_ver
 {
-	run_test_version_info "lex-awk.awk" "lex-awk.awk 3.0"
+	run_test_version_info "lex-awk.awk" "lex-awk.awk 4.0"
 }
 function test_awk_run_test
 {
@@ -127,11 +121,6 @@ function test_awk_run_test
 	bt_eval run_tests_on_multiple_files "$L_LEX"
 	bt_eval run_tests_on_single_file "$L_LEX_PREF"
 	bt_eval run_tests_on_multiple_files "$L_LEX_PREF"
-
-	L_LEX="$G_AWK -f ./awk/lex.awk -vStrPos=1 -f ./awk/inc_lex.awk"
-	L_LEX_PREF="$G_AWK -f ./awk/foo-lex.awk -vStrPos=1 -f ./awk/inc_foo_lex.awk"
-	bt_eval run_tests_str_pos "$L_LEX"
-	bt_eval run_tests_str_pos "$L_LEX_PREF"
 
 	bt_eval run_tests_state
 	bt_eval run_tests_together
@@ -153,7 +142,8 @@ function test_c_compile_lex
 	local L_LEX_FOO="foo_lex_bsearch foo_lex_ifs"
 
 	for lexer in $L_LEX_NO_FOO; do
-		eval_success "gcc ./c/${lexer}.c ./c/lex_main.c -o ${lexer}0.bin -Wall"
+		eval_success \
+			"gcc ./c/${lexer}.c ./c/lex_main.c -o ${lexer}0.bin -Wall -g"
 		eval_success \
 			"gcc ./c/${lexer}.c ./c/lex_main.c -o ${lexer}3.bin -Wall -O3"
 		eval_success \
@@ -162,7 +152,7 @@ function test_c_compile_lex
 
 	for lexer in $L_LEX_FOO; do
 		eval_success \
-			"gcc ./c/${lexer}.c ./c/foo_lex_main.c -o ${lexer}0.bin -Wall"
+			"gcc ./c/${lexer}.c ./c/foo_lex_main.c -o ${lexer}0.bin -Wall -g"
 		eval_success \
 			"gcc ./c/${lexer}.c ./c/foo_lex_main.c -o ${lexer}3.bin -Wall -O3"
 		eval_success \
@@ -189,7 +179,7 @@ function test_c_run_tests
 }
 function test_c_ver
 {
-	run_test_version_info "lex-c.awk" "lex-c.awk 3.0"
+	run_test_version_info "lex-c.awk" "lex-c.awk 3.1"
 }
 function test_c_kw_len
 {
@@ -214,7 +204,7 @@ function test_c
 # <first>
 function test_lex_first_ver
 {
-	run_test_version_info "lex-first.awk" "lex-first.awk 1.41"
+	run_test_version_info "lex-first.awk" "lex-first.awk 1.4.2"
 }
 # </first>
 
@@ -225,9 +215,49 @@ function test_versions
 	test_awk_ver"
 }
 
+function test_no_input
+{
+	bt_eval "$G_AWK -f ../lex-first.awk input-empty.lb 2>./out_stderr.txt"
+	bt_assert_failure
+	bt_diff "<(echo 'lex-first.awk: error: no input') ./out_stderr.txt"
+	bt_assert_success
+	rm -f "./out_stderr.txt"
+	
+	bt_eval "echo '' | $G_AWK -f ../lex-first.awk 2>./out_stderr.txt"
+	bt_assert_failure
+	bt_diff "<(echo 'lex-first.awk: error: no input') ./out_stderr.txt"
+	bt_assert_success
+	rm -f "./out_stderr.txt"
+	
+	bt_eval "$G_AWK -f ../lex-awk.awk input-empty.lb 2>./out_stderr.txt"
+	bt_assert_failure
+	bt_diff "<(echo 'lex-awk.awk: error: no input') ./out_stderr.txt"
+	bt_assert_success
+	rm -f "./out_stderr.txt"
+	
+	bt_eval "echo '' | $G_AWK -f ../lex-awk.awk 2>./out_stderr.txt"
+	bt_assert_failure
+	bt_diff "<(echo 'lex-awk.awk: error: no input') ./out_stderr.txt"
+	bt_assert_success
+	rm -f "./out_stderr.txt"
+	
+	bt_eval "$G_AWK -f ../lex-c.awk input-empty.lb 2>./out_stderr.txt"
+	bt_assert_failure
+	bt_diff "<(echo 'lex-c.awk: error: no input') ./out_stderr.txt"
+	bt_assert_success
+	rm -f "./out_stderr.txt"
+	
+	bt_eval "echo '' | $G_AWK -f ../lex-c.awk 2>./out_stderr.txt"
+	bt_assert_failure
+	bt_diff "<(echo 'lex-c.awk: error: no input') ./out_stderr.txt"
+	bt_assert_success
+	rm -f "./out_stderr.txt"
+}
+
 function test_all
 {
 	runf "test_versions
+	test_no_input
 	gen_lex
 	test_c
 	test_awk"
