@@ -1,6 +1,6 @@
-1:2: terminal OK
-OK ok
- ^
-1:5: non-terminal ok
-OK ok
-    ^
+1:1: terminal OK
+    1 | OK ok
+      | ^
+1:4: non-terminal ok
+    1 | OK ok
+      |    ^

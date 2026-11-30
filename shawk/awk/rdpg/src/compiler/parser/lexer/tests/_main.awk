@@ -12,7 +12,7 @@ function exit_failure() {
 }
 function error_quit(msg) {
 	error_print(msg)
-	if (match(msg, "getline "))
+	if (match(msg, "getline | file name"))
 		exit(1)
 }
 
@@ -29,20 +29,20 @@ function rdpg_expect(arr) {
 }
 
 function out(msg) {
-	print sprintf("%d:%d: %s", lex_get_line_num(), lex_get_pos(), msg)
-	print lex_get_pos_str()
+	print sprintf("%d:%d: %s", lex_get_line_num(), lex_get_tok_pos(), msg)
+	print lex_usr_get_pos_str(lex_get_line_num(), lex_get_tok_pos())
 }
 
-function fname() {return FILENAME}
-
 function lex(    _tok) {
-	lex_init()
+	if (ARGC < 2)
+		error_quit("forgot the file name")
+
+	lex_usr_init(ARGV[1])
 	if (TokErr) {
 		_tok = lex_next()
 		tok_err()
 		_tok = lex_next()
 		tok_err()
-
 	} else {
 		while ((_tok = lex_next()) != TOK_EOI()) {
 			if (!G_error_happend) {

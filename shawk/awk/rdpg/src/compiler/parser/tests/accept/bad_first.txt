@@ -1,4 +1,4 @@
-error: grammars/bad_first.rdpg:1:5
+error: grammars/bad_first.rdpg:1:1
 unexpected: 'terminal' with value 'START'
   expected: 'EOI', 'start' 
     1 | START : foo EOI ;

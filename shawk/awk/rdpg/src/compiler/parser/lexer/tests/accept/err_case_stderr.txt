@@ -10,27 +10,27 @@ error: data/err_case.txt:2:3
 unknown character '3'
     2 | 123 _123 _123_
       |   ^
-error: data/err_case.txt:2:8
+error: data/err_case.txt:2:5
 name must contain at least one letter
     2 | 123 _123 _123_
-      |        ^
-error: data/err_case.txt:2:14
+      |     ^
+error: data/err_case.txt:2:10
 name must contain at least one letter
     2 | 123 _123 _123_
-      |              ^
-error: data/err_case.txt:3:2
+      |          ^
+error: data/err_case.txt:3:1
 non-upper case in a terminal symbol
     3 | Foo fOO
-      |  ^
-error: data/err_case.txt:3:6
+      | ^
+error: data/err_case.txt:3:5
 non-lower case in a non-terminal symbol
     3 | Foo fOO
-      |      ^
-error: data/err_case.txt:4:6
+      |     ^
+error: data/err_case.txt:4:1
 non-upper case in a terminal symbol
     4 | _123Foo _1_2_fOO_
-      |      ^
-error: data/err_case.txt:4:15
+      | ^
+error: data/err_case.txt:4:9
 non-lower case in a non-terminal symbol
     4 | _123Foo _1_2_fOO_
-      |               ^
+      |         ^

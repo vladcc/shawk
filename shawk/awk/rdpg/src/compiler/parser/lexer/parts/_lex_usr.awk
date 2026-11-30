@@ -1,16 +1,59 @@
 # <lex_usr>
 # <public>
+function lex_usr_init(fname) {
+	_lu_read_file(fname)
+	lex_init()
+}
+
+function lex_usr_get_pos_str(line_num, line_pos) {
+	return _lu_make_pos_str(line_num, line_pos)
+}
+
 function lex_usr_err_print(msg)  {_lu_err_print(msg)}
 function lex_usr_err_quit(msg)   {_lu_err_quit(msg)}
 
-function lex_usr_get_line(    _res) {
-	if ((_res = getline) > 0)
-		return ($0 "\n")
-	else if (0 == _res)
-		return ""
+# <private>
+function _lu_read_file(name,    _res) {
+	delete _B_lu_file_text
+	_B_lu_file_name = name
+	_B_lu_file_curr_ln = 0
+	_B_lu_file_text_len = 0
 
-	error_quit(sprintf("getline io with code %s", _res))
+	while ((_res = (getline _B_lu_file_text[++_B_lu_file_text_len] < name)) > 0)
+		continue
+
+	if (_res != 0) {
+		error_quit(sprintf("reading file '%s' failed with code %s",
+			name, _res))
+	}
+
+	# last line will be empty because (0 == _res)
+	--_B_lu_file_text_len
+	close(name)
 }
+
+function _lu_get_curr_file_name() {
+	return _B_lu_file_name
+}
+
+function _lu_make_pos_str(line_num, line_pos,    _pref, _line, _point) {
+    _pref = sprintf("    %d | ", line_num)
+	_line = (_B_lu_file_text[line_num] "\n")
+	_point = substr(_line, 1, line_pos - 1)
+	_line = (_pref _line)
+	gsub("[^[:space:]|]", " ", _pref)
+	gsub("[^[:space:]]|\\n", " ", _point)
+	_point = (_pref _point)
+	return (_line _point "^")
+}
+# </private>
+
+function lex_usr_get_line() {
+	if (_B_lu_file_curr_ln < _B_lu_file_text_len)
+		return (_B_lu_file_text[++_B_lu_file_curr_ln] "\n")
+	return ""
+}
+
 function lex_usr_on_unknown_ch() {
 	_lu_err_quit(sprintf("unknown character '%s'", lex_curr_ch()))
 }
@@ -53,21 +96,15 @@ function _lu_is_name_part(ch) {return "_" == ch || _lu_is_digit(ch)}
 function _lu_is_term_rest(ch) {return _lu_is_upped(ch) || _lu_is_name_part(ch)}
 function _lu_is_nont_rest(ch) {return _lu_is_lower(ch) || _lu_is_name_part(ch)}
 
-function _lu_pos_str_pretty(    _pref, _pos_str) {
-    _pref = sprintf("    %d | ", lex_get_line_num())
-    _pos_str = (_pref lex_get_pos_str(tok_get_text(tok_curr())))
-    gsub("[^[:space:]|]", " ", _pref)
-    sub("\n", ("\n" _pref), _pos_str)
-    return _pos_str
-}
 function _lu_msg_pos_pretty(msg) {
-    return sprintf("%s\n%s", msg, _lu_pos_str_pretty())
+    return sprintf("%s\n%s", msg,
+		_lu_make_pos_str(lex_get_line_num(), lex_get_tok_pos()))
 }
 
 function _lu_err_print(msg) {
 	parsing_error_set()
-    error_print(sprintf("%s:%d:%d\n%s", fname(), lex_get_line_num(), \
-        lex_get_pos(), _lu_msg_pos_pretty(msg)))
+    error_print(sprintf("%s:%d:%d\n%s", _lu_get_curr_file_name(),
+		lex_get_line_num(), lex_get_tok_pos(), _lu_msg_pos_pretty(msg)))
 }
 function _lu_err_quit(msg) {
     _lu_err_print(msg)

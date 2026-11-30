@@ -1,9 +1,9 @@
-error: data/tok_err.txt:1:3
+error: data/tok_err.txt:1:1
 unexpected: 'non-terminal' with value 'bar'
   expected: 'foo'
     1 | bar BAZ
       | ^
-error: data/tok_err.txt:1:7
+error: data/tok_err.txt:1:5
 unexpected: 'terminal' with value 'BAZ'
   expected: 'zig', 'zag' 
     1 | bar BAZ

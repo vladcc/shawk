@@ -1,84 +1,84 @@
-1:4: terminal TERM
-TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
-   ^
-1:10: terminal _TERM
-TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
-         ^
-1:17: terminal _TERM_
-TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
-                ^
-1:27: terminal _T_E_R_M_
-TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
-                          ^
-1:34: terminal __TERM
-TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
-                                 ^
-1:43: terminal __TERM__
-TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
-                                          ^
-1:56: terminal __T__E___RM_
-TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
-                                                       ^
-4:8: terminal _123TERM
-_123TERM T3RM __T__3____R0M__1_ # COMMENT
-       ^
-4:13: terminal T3RM
-_123TERM T3RM __T__3____R0M__1_ # COMMENT
-            ^
-4:31: terminal __T__3____R0M__1_
-_123TERM T3RM __T__3____R0M__1_ # COMMENT
-                              ^
-6:5: start start
-start
-    ^
-8:4: non-terminal nont
-nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
-   ^
-8:10: non-terminal _nont
-nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
-         ^
-8:17: non-terminal _nont_
-nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
-                ^
-8:27: non-terminal _n_o_n_t_
-nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
-                          ^
-8:34: non-terminal __nont
-nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
-                                 ^
-8:43: non-terminal __nont__
-nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
-                                          ^
-8:56: non-terminal __n__o___nt_
-nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
-                                                       ^
-11:8: non-terminal _123nont
-_123nont n0nt __n__0____n0t__1_ # COMMENT
-       ^
-11:13: non-terminal n0nt
-_123nont n0nt __n__0____n0t__1_ # COMMENT
-            ^
-11:31: non-terminal __n__0____n0t__1_
-_123nont n0nt __n__0____n0t__1_ # COMMENT
-                              ^
+1:1: terminal TERM
+    1 | TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
+      | ^
+1:6: terminal _TERM
+    1 | TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
+      |      ^
+1:12: terminal _TERM_
+    1 | TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
+      |            ^
+1:19: terminal _T_E_R_M_
+    1 | TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
+      |                   ^
+1:29: terminal __TERM
+    1 | TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
+      |                             ^
+1:36: terminal __TERM__
+    1 | TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
+      |                                    ^
+1:45: terminal __T__E___RM_
+    1 | TERM _TERM _TERM_ _T_E_R_M_ __TERM __TERM__ __T__E___RM_
+      |                                             ^
+4:1: terminal _123TERM
+    4 | _123TERM T3RM __T__3____R0M__1_ # COMMENT
+      | ^
+4:10: terminal T3RM
+    4 | _123TERM T3RM __T__3____R0M__1_ # COMMENT
+      |          ^
+4:15: terminal __T__3____R0M__1_
+    4 | _123TERM T3RM __T__3____R0M__1_ # COMMENT
+      |               ^
+6:1: start start
+    6 | start
+      | ^
+8:1: non-terminal nont
+    8 | nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
+      | ^
+8:6: non-terminal _nont
+    8 | nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
+      |      ^
+8:12: non-terminal _nont_
+    8 | nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
+      |            ^
+8:19: non-terminal _n_o_n_t_
+    8 | nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
+      |                   ^
+8:29: non-terminal __nont
+    8 | nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
+      |                             ^
+8:36: non-terminal __nont__
+    8 | nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
+      |                                    ^
+8:45: non-terminal __n__o___nt_
+    8 | nont _nont _nont_ _n_o_n_t_ __nont __nont__ __n__o___nt_
+      |                                             ^
+11:1: non-terminal _123nont
+    11 | _123nont n0nt __n__0____n0t__1_ # COMMENT
+       | ^
+11:10: non-terminal n0nt
+    11 | _123nont n0nt __n__0____n0t__1_ # COMMENT
+       |          ^
+11:15: non-terminal __n__0____n0t__1_
+    11 | _123nont n0nt __n__0____n0t__1_ # COMMENT
+       |               ^
 13:1: ;
-; : |	\ *+ ?
-^
+    13 | ; : |	\ *+ ?
+       | ^
 13:3: :
-; : |	\ *+ ?
-  ^
+    13 | ; : |	\ *+ ?
+       |   ^
 13:5: |
-; : |	\ *+ ?
-    ^
+    13 | ; : |	\ *+ ?
+       |     ^
 13:7: \
-; : |	\ *+ ?
-     	^
+    13 | ; : |	\ *+ ?
+       |      	^
 13:9: *
-; : |	\ *+ ?
-     	  ^
+    13 | ; : |	\ *+ ?
+       |      	  ^
 13:10: +
-; : |	\ *+ ?
-     	   ^
+    13 | ; : |	\ *+ ?
+       |      	   ^
 13:12: ?
-; : |	\ *+ ?
-     	     ^
+    13 | ; : |	\ *+ ?
+       |      	     ^

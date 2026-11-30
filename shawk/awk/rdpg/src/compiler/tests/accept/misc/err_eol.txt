@@ -1,5 +1,5 @@
-rdpg-comp.awk: error: data/misc/err_eol.rdpg:1:12
+rdpg-comp.awk: error: data/misc/err_eol.rdpg:1:13
 unexpected: 'EOI' after 'non-terminal' with value 'foo'
   expected: '?', '*' , '+' , 'terminal' , '\' , 'non-terminal' , '|' , ';' 
     1 | start : foo
-      |            ^
+      |             ^

@@ -1,4 +1,4 @@
-rdpg-comp.awk: error: data/fatal_err/fatal_parse.rdpg:1:11
+rdpg-comp.awk: error: data/fatal_err/fatal_parse.rdpg:1:9
 unexpected: 'terminal' with value 'FOO' after ':'
   expected: 'non-terminal'
     1 | start : FOO EOI ;
@@ -8,7 +8,7 @@ unexpected: ';' after ':'
   expected: '\', 'terminal' , 'non-terminal' 
     3 | bar : ;
       |       ^
-rdpg-comp.awk: error: data/fatal_err/fatal_parse.rdpg:5:3
+rdpg-comp.awk: error: data/fatal_err/fatal_parse.rdpg:5:1
 unexpected: 'terminal' with value 'FOO' after ';'
   expected: 'non-terminal', 'EOI' 
     5 | FOO : bar ;

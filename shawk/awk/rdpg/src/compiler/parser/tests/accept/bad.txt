@@ -3,7 +3,7 @@ unexpected: '?' after 'terminal' with value 'BAR'
   expected: '\', 'terminal' , 'non-terminal' , '|' , ';' 
     5 | foo : BAR? ;
       |          ^
-error: grammars/bad.rdpg:7:10
+error: grammars/bad.rdpg:7:8
 unexpected: 'terminal' with value 'BAR' after '\'
   expected: 'non-terminal'
     7 | foo : \BAR ;

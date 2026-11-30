@@ -1,20 +1,20 @@
 # Test definitions
 function if_fatal_exit() {}
+function exit_failure() {exit(1)}
+
 function err_quit_fpos(msg, line_num) {
-	error_quit(sprintf("%s:%d: %s", fname(), line_num, msg))
+	error_quit(sprintf("%s:%d: %s", file_get_name(), line_num, msg))
 }
 function error_print(msg) {
 	print sprintf("error: %s", msg) > "/dev/stderr"
 }
 function error_quit(msg) {
 	error_print(msg)
-	exit(1)
+	exit_failure()
 }
 
-function fname() {return FILENAME}
-
 BEGIN {
-	lex_init()
+	lex_usr_init(ARGV[1])
 	if (rdpg_parse()) {
 		print ""
 		print "#### TREE ORIGINAL ####"

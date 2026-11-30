@@ -2,7 +2,7 @@
 
 # <rdpg-main>
 function SCRIPT_NAME() {return "rdpg-comp.awk"}
-function SCRIPT_VERSION() {return "2.2.6"}
+function SCRIPT_VERSION() {return "2.2.7"}
 
 # <opts>
 function OPT_IMM()         {return "Imm"}
@@ -71,7 +71,7 @@ function warn_fpos(lhs, msg) {
 	_B_warn_happened = 1
 
 	msg_stderr(sprintf("warning: %s:%s\nnon-terminal '%s': %s\n", \
-		fname(), st_lhs_line_num(lhs), lhs, msg))
+		file_name_get(), st_lhs_line_num(lhs), lhs, msg))
 
 	if (opt_warn_is_err())
 		if_fatal_exit()
@@ -105,11 +105,11 @@ function err_checks(    _err) {
 }
 
 function err_quit_fpos(msg, line_num) {
-	error_quit(sprintf("%s:%s\n%s", fname(), line_num, msg))
+	error_quit(sprintf("%s:%s\n%s", file_name_get(), line_num, msg))
 }
 function err_fpos(lhs, msg) {
 	error_print(sprintf("%s:%s\nnon-terminal '%s': %s\n", \
-		fname(), st_lhs_line_num(lhs), lhs, msg))
+		file_name_get(), st_lhs_line_num(lhs), lhs, msg))
 
 	if_fatal_exit()
 }
@@ -120,7 +120,8 @@ function msg_stderr(msg) {
 # </error>
 
 # <misc>
-function fname() {return FILENAME}
+function file_name_set(name) {_B_main_file_name = name}
+function file_name_get()     {return _B_main_file_name}
 
 function print_grammar() {ast_print_grammar()}
 function print_rules()   {st_print_rules()}
@@ -128,7 +129,7 @@ function print_sets()    {sets_print()}
 function print_tbl()     {pt_print()}
 
 function parse_grammar() {
-	lex_init()
+	lex_usr_init(file_name_get())
 	if (!rdpg_parse())
 		exit_failure()
 	ast_mod_rewrite()
@@ -152,9 +153,6 @@ function generate_code() {cg_generate()}
 
 # <main>
 function init() {
-	RS = "\n"
-	FS = " "
-
 	set_program_name(SCRIPT_NAME())
 
 	if (Example) {
@@ -176,6 +174,8 @@ function init() {
 		print_use_try()
 		exit_failure()
 	}
+
+	file_name_set(ARGV[1])
 
 	opt_imm_set(("0" == Imm) ? 0 : 1)
 
