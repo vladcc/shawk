@@ -1,6 +1,10 @@
 2026-11-30
 	rdpg-comp.awk 2.2.7
-	updated to the latest lex-build and structs
+	updated to the latest lex-build, structs, and rdpg
+
+	rdpg-to-awk.awk 2.2.3
+	rdpg-to-c.awk 2.2.8
+	updated to latest rdpg and structs
 
 2026-06-15
 	custom function sync test added for backends
