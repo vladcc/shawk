@@ -21,6 +21,14 @@ function prefix_name() {
 	return prefix_get_name(prefix_last())
 }
 
+function prefix_all_save() {
+	prefix_all_new()
+}
+
+function is_prefix_all() {
+	return prefix_all_count()
+}
+
 function defn_save(name,    _defn_id) {
 	_defn_id = defn_new()
 	defn_set_name(_defn_id, name)
@@ -130,7 +138,7 @@ function gen_base(    _fname, _db_nm) {
 				"%s_errq(sprintf(\"entity '%%s': expected type match '%%s', " \
 				"entity type '%%s'\",\n\t\tent, texp, %s(ent)))"              \
 				),                                                            \
-				prefix_name(),                                                 \
+				prefix_name(),                                                \
 				make_fnm("type_of")                                           \
 			)                                                                 \
 		)
@@ -144,7 +152,7 @@ function gen_base(    _fname, _db_nm) {
 		emit(                                                  \
 			sprintf(                                           \
 				"_ent = (\"_%s-\" _%s(\"gen\")+0 \"-\" _ent)", \
-				prefix_name(),                                  \
+				prefix_name(),                                 \
 				make_fnm("get")                                \
 			)                                                  \
 		)
@@ -178,7 +186,7 @@ function gen_base(    _fname, _db_nm) {
 		emit(                                                     \
 			sprintf(                                              \
 				"%s_errq(sprintf(\"'%%s' not an entity\", ent))", \
-				prefix_name()                                      \
+				prefix_name()                                     \
 			)                                                     \
 		)
 	tabs_dec()
@@ -214,18 +222,23 @@ function gen_header_cmnt() {
 function gen_struct_cmnts() {
 	emit("#")
 	emit(sprintf("# prefix %s", prefix_name()))
+	if (is_prefix_all()) {
+		emit("#")
+		emit("# prefix_all")
+	}
 	gen_defn_cmnts()
 	emit("#")
 }
 # </header>
 
-function generate_field(defn_id, field_id,    _defn_nm, _field_nm) {
+function generate_field(defn_id, field_id,    _fn_nm, _defn_nm, _field_nm) {
 	_defn_nm  = defn_get_name(defn_id)
 	_field_nm = field_get_name(field_id)
+	_fn_nm = is_prefix_all() ? make_fnm(_defn_nm) : _defn_nm
 
 	if (field_get_is_arr(field_id)) {
 		nl()
-		emit(sprintf("function %s_add_%s(%s_id, %s,    _count, _n) {", _defn_nm,
+		emit(sprintf("function %s_add_%s(%s_id, %s,    _count, _n) {", _fn_nm,
 			_field_nm, _defn_nm, _field_nm))
 		tabs_inc()
 			emit(sprintf("_%s(%s_id, \"%s\")", make_fnm("type_chk"), _defn_nm,
@@ -238,7 +251,7 @@ function generate_field(defn_id, field_id,    _defn_nm, _field_nm) {
 		tabs_dec()
 		emit("}")
 
-		emit(sprintf("function %s_get_%s(%s_id, n) {", _defn_nm, _field_nm,
+		emit(sprintf("function %s_get_%s(%s_id, n) {", _fn_nm, _field_nm,
 			_defn_nm))
 		tabs_inc()
 			emit(sprintf("_%s(%s_id, \"%s\")", make_fnm("type_chk"), _defn_nm,
@@ -248,7 +261,7 @@ function generate_field(defn_id, field_id,    _defn_nm, _field_nm) {
 		tabs_dec()
 		emit("}")
 
-		emit(sprintf("function %s_set_%s(%s_id, n, %s) {", _defn_nm, _field_nm,
+		emit(sprintf("function %s_set_%s(%s_id, n, %s) {", _fn_nm, _field_nm,
 			_defn_nm, _field_nm))
 		tabs_inc()
 			emit(sprintf("_%s(%s_id, \"%s\")", make_fnm("type_chk"), _defn_nm,
@@ -258,7 +271,7 @@ function generate_field(defn_id, field_id,    _defn_nm, _field_nm) {
 		tabs_dec()
 		emit("}")
 
-		emit(sprintf("function %s_count_%s(%s_id) {", _defn_nm, _field_nm,
+		emit(sprintf("function %s_count_%s(%s_id) {", _fn_nm, _field_nm,
 			_defn_nm))
 		tabs_inc()
 			emit(sprintf("_%s(%s_id, \"%s\")", make_fnm("type_chk"), _defn_nm,
@@ -268,7 +281,7 @@ function generate_field(defn_id, field_id,    _defn_nm, _field_nm) {
 		tabs_dec()
 		emit("}")
 
-		emit(sprintf("function %s_last_%s(%s_id) {", _defn_nm, _field_nm,
+		emit(sprintf("function %s_last_%s(%s_id) {", _fn_nm, _field_nm,
 			_defn_nm))
 		tabs_inc()
 			emit(sprintf("return %s_get_%s(%s_id, %s_count_%s(%s_id))",
@@ -277,7 +290,7 @@ function generate_field(defn_id, field_id,    _defn_nm, _field_nm) {
 		emit("}")
 	} else {
 		nl()
-		emit(sprintf("function %s_set_%s(%s_id, %s) {", _defn_nm, _field_nm,
+		emit(sprintf("function %s_set_%s(%s_id, %s) {", _fn_nm, _field_nm,
 			_defn_nm, _field_nm))
 		tabs_inc()
 			emit(sprintf("_%s(%s_id, \"%s\")", make_fnm("type_chk"), _defn_nm,
@@ -287,7 +300,7 @@ function generate_field(defn_id, field_id,    _defn_nm, _field_nm) {
 		tabs_dec()
 		emit("}")
 
-		emit(sprintf("function %s_get_%s(%s_id) {", _defn_nm, _field_nm,
+		emit(sprintf("function %s_get_%s(%s_id) {", _fn_nm, _field_nm,
 			_defn_nm))
 		tabs_inc()
 			emit(sprintf("_%s(%s_id, \"%s\")", make_fnm("type_chk"), _defn_nm,
@@ -305,15 +318,16 @@ function generate_fields(defn_id,    _i, _end) {
 		generate_field(defn_id, defn_get_field(defn_id, _i))
 }
 
-function generate_defn(defn_id,    _name) {
+function generate_defn(defn_id,    _fn_name, _name) {
 	_name = defn_get_name(defn_id)
+	_fn_name = is_prefix_all() ? make_fnm(_name) : _name
 
 	tag_open(sprintf("type-%s", _name))
 	emit(sprintf("function %s() {return \"%s\"}", toupper(make_fnm(_name)),
 		_name))
 	nl()
 
-	emit(sprintf("function %s_new(    _count, _id, _type) {", _name))
+	emit(sprintf("function %s_new(    _count, _id, _type) {", _fn_name))
 	tabs_inc()
 		emit(sprintf("_type = \"%s\"", _name))
 		emit(sprintf("_id = _%s(_type)", make_fnm("new")))
@@ -324,13 +338,13 @@ function generate_defn(defn_id,    _name) {
 	tabs_dec()
 	emit("}")
 
-	emit(sprintf("function %s_get(n) {return _%s(\"%s\", n)}", _name,
+	emit(sprintf("function %s_get(n) {return _%s(\"%s\", n)}", _fn_name,
 		make_fnm("get_idx"), _name))
 
-	emit(sprintf("function %s_count() {return _%s(\"%s\")}", _name,
+	emit(sprintf("function %s_count() {return _%s(\"%s\")}", _fn_name,
 		make_fnm("get_count"), _name))
 
-	emit(sprintf("function %s_last() {return %s_get(%s_count())}", _name,
+	emit(sprintf("function %s_last() {return %s_get(%s_count())}", _fn_name,
 		_name, _name))
 
 	generate_fields(defn_id)

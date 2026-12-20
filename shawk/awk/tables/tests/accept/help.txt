@@ -3,9 +3,10 @@ tables.awk - data model compiler
 Use: tables.awk <tables-file>
 
 Compiles data descriptions into a type system in awk. 'Compiles in awk'
-means it generates awk source code for setters/getters for each data's
-fields, along with functions to create a variable of a certain type of,
-data, check its type, and a db to remember the values of all fields.
+means it generates awk source code for setters/getters for each data
+field, along with functions to create a variable of a certain type of
+data, check the type of a variable, and a db to remember the values of
+all fields for all variables created.
 
 E.g. the following describes the data model for this program itself:
 
@@ -27,9 +28,19 @@ end
 The user must define an error function which the generated code can call.
 With the provided example the function looks like: tables_errq(msg)
 
-To understand how this all works, it's best to look at the tables_*(),
-prefix_*(), defn_*(), and field_*(), functions in the source of this
-script.
+[] after the field name indicates it's an array.
+
+A 'prefix_all' option can appear under 'prefix' and when that's the case
+all function names get prefixed. E.g. instead of defn_*() and field_*()
+it'd be tables_defn_*() and tables_field_*() per the above example.
+
+If 'prefix_all' is not present, the function names for all defn elements
+are not prefixed. Type names are always prefixed. If 'prefix' is not
+given, it defaults to 'tbl'
+
+To understand how this all fits together, it's best to look at the
+tables_*(), prefix_*(), defn_*(), and field_*() functions in the source
+of this script.
 
 Options:
 -vFsm=1     - print the fsm grammar

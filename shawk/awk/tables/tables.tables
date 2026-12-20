@@ -4,6 +4,9 @@ prefix tables
 defn  prefix
 field name
 
+defn prefix_all
+field none
+
 defn  defn
 field name
 field field[]

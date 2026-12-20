@@ -1,0 +1,27 @@
+start
+
+prefix tables
+
+prefix_all
+
+#
+# Comment
+#
+
+defn  defn
+field name
+#field name
+field field[]
+
+defn  field
+
+
+field name
+
+field is_arr
+
+end
+
+#
+# Comment
+#

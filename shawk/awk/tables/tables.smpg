@@ -6,15 +6,20 @@
 @END
 
 @FSM fsm
-	start  -> prefix | defn
-	prefix -> defn
-	defn   -> field
-	field  -> field | defn | end
-	end    -> start
+	start      -> prefix     | defn
+	prefix     -> prefix_all | defn
+	prefix_all -> defn
+	defn       -> field
+	field      -> field | defn | end
+	end        -> start
 @END
 
 @HANDLER start
 	prefix_save("tbl")
+@END
+
+@HANDLER prefix_all
+	on_{&}()
 @END
 
 @HANDLER prefix|defn|field
@@ -31,6 +36,10 @@
 	error_qfpos(sprintf("expected '%s', got '%s'", expected, got))
 @END
 
+@TEMPLATE prefix_all
+function on_{&}() {{&}_save()}
+@END
+
 @TEMPLATE prefix|defn|field
 function on_{&}(v) {{&}_save(v)}
 @END
@@ -40,7 +49,7 @@ function on_{&}(v) {{&}_save(v)}
 # vld.dinev@gmail.com
 
 function SCRIPT_NAME()    {return "tables.awk"}
-function SCRIPT_VERSION() {return "1.1"}
+function SCRIPT_VERSION() {return "1.2"}
 
 # <awk_rules>
 function init() {

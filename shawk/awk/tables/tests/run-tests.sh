@@ -26,6 +26,12 @@ function run_main_pref
 	bt_eval cleanup
 	bt_eval run "-f ./compiled/test-pref.awk -f ./compiled/main-pref.awk $*"
 }
+function run_main_pref_all
+{
+	bt_eval cleanup
+	bt_eval run \
+	"-f ./compiled/test-pref-all.awk -f ./compiled/main-pref-all.awk $*"
+}
 function run_main_unions
 {
 	bt_eval cleanup
@@ -161,6 +167,24 @@ function test_runs_prefix
 	bt_assert_success
 	diff_stdout "main_ok_pref.txt"
 }
+function test_runs_prefix_all
+{
+	run_tables "./input/test_pref_all.tables"
+	bt_assert_success
+	bt_eval "cp $G_STDOUT ./compiled/test-pref-all.awk"
+
+	run_main_pref_all
+	bt_assert_success
+	diff_stdout "main_ok_pref_all.txt"
+
+	run_tables "./input/test_cmnt_pref_all.tables"
+	bt_assert_success
+	bt_eval "cp $G_STDOUT ./compiled/test-pref-all.awk"
+
+	run_main_pref_all
+	bt_assert_success
+	diff_stdout "main_ok_pref.txt"
+}
 # </runs>
 
 function test_all
@@ -169,6 +193,7 @@ function test_all
 	bt_eval test_err_input
 	bt_eval test_runs
     bt_eval test_runs_prefix
+    bt_eval test_runs_prefix_all
 	bt_eval cleanup
 }
 # </tests>

@@ -12,11 +12,12 @@ return \
 function DESCRIPT_FSM() {
 return \
 "fsm rules:\n"\
-"start  -> prefix | defn\n"\
-"prefix -> defn\n"\
-"defn   -> field\n"\
-"field  -> field | defn | end\n"\
-"end    -> start\n"\
+"start      -> prefix     | defn\n"\
+"prefix     -> prefix_all | defn\n"\
+"prefix_all -> defn\n"\
+"defn       -> field\n"\
+"field      -> field | defn | end\n"\
+"end        -> start\n"\
 "\n"\
 "'->' is read as 'must be followed by'\n"\
 "'|' is read as 'or'"
@@ -31,7 +32,7 @@ function DESCRIPT() {
 # vld.dinev@gmail.com
 
 function SCRIPT_NAME()    {return "tables.awk"}
-function SCRIPT_VERSION() {return "1.1"}
+function SCRIPT_VERSION() {return "1.2"}
 
 # <awk_rules>
 function init() {
@@ -83,6 +84,9 @@ function error_qfpos(msg) {
 # </other>
 
 # <templated>
+# 'prefix_all'
+function on_prefix_all() {prefix_all_save()}
+
 # 'prefix|defn|field'
 function on_prefix(v) {prefix_save(v)}
 
@@ -99,6 +103,9 @@ function fsm_on_start() {
 function fsm_on_prefix() {
 	data_or_err()
 	on_prefix($2)
+}
+function fsm_on_prefix_all() {
+	on_prefix_all()
 }
 function fsm_on_defn() {
 	data_or_err()
@@ -120,6 +127,7 @@ function fsm_on_error(curr_st, expected, got) {
 # <constants>
 function FSM_START() {return "start"}
 function FSM_PREFIX() {return "prefix"}
+function FSM_PREFIX_ALL() {return "prefix_all"}
 function FSM_DEFN() {return "defn"}
 function FSM_FIELD() {return "field"}
 function FSM_END() {return "end"}
@@ -147,6 +155,14 @@ function fsm_next(fsm, next_st,    _st) {
 		{fsm_on_error(_st, FSM_PREFIX()"|"FSM_DEFN(), next_st)}
 	}
 	else if (FSM_PREFIX() == _st) {
+		if (FSM_PREFIX_ALL() == next_st)
+		{fsm_on_prefix_all(); _fsm_set_state(fsm, next_st)}
+		else if (FSM_DEFN() == next_st)
+		{fsm_on_defn(); _fsm_set_state(fsm, next_st)}
+		else
+		{fsm_on_error(_st, FSM_PREFIX_ALL()"|"FSM_DEFN(), next_st)}
+	}
+	else if (FSM_PREFIX_ALL() == _st) {
 		if (FSM_DEFN() == next_st)
 		{fsm_on_defn(); _fsm_set_state(fsm, next_st)}
 		else

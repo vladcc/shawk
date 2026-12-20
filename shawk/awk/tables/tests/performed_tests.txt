@@ -5,4 +5,5 @@ test_help
 test_opts
 test_runs
 test_runs_prefix
+test_runs_prefix_all
 test_ver
