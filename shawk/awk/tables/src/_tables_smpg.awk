@@ -32,7 +32,7 @@ function DESCRIPT() {
 # vld.dinev@gmail.com
 
 function SCRIPT_NAME()    {return "tables.awk"}
-function SCRIPT_VERSION() {return "1.2"}
+function SCRIPT_VERSION() {return "1.3"}
 
 # <awk_rules>
 function init() {

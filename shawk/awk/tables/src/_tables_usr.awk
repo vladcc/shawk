@@ -285,7 +285,7 @@ function generate_field(defn_id, field_id,    _fn_nm, _defn_nm, _field_nm) {
 			_defn_nm))
 		tabs_inc()
 			emit(sprintf("return %s_get_%s(%s_id, %s_count_%s(%s_id))",
-				_defn_nm, _field_nm, _defn_nm, _defn_nm, _field_nm, _defn_nm))
+				_fn_nm, _field_nm, _defn_nm, _fn_nm, _field_nm, _defn_nm))
 		tabs_dec()
 		emit("}")
 	} else {
@@ -345,7 +345,7 @@ function generate_defn(defn_id,    _fn_name, _name) {
 		make_fnm("get_count"), _name))
 
 	emit(sprintf("function %s_last() {return %s_get(%s_count())}", _fn_name,
-		_name, _name))
+		_fn_name, _fn_name))
 
 	generate_fields(defn_id)
 	tag_close(sprintf("type-%s", _name))
