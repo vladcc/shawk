@@ -46,6 +46,7 @@ end
 
 pseudo
 	foo bar FOO_BAR
+    end     DONT_BREAK
 	foo baz FOO_BAZ
 end
 

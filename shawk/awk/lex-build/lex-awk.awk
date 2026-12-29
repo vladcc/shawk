@@ -10,7 +10,7 @@
 
 # <script>
 function SCRIPT_NAME() {return "lex-awk.awk"}
-function SCRIPT_VERSION() {return "4.0"}
+function SCRIPT_VERSION() {return "4.1"}
 # </script>
 
 # <out_signature>
@@ -644,33 +644,31 @@ BEGIN {lex_lib_is_included()}
 # </misc>
 # <lb_common>
 # Common lex-build functionality
-# v1.4
+# v1.5
 
 # Author: Vladimir Dinev
 # vld.dinev@gmail.com
-# 2026-11-29
+# 2026-12-29
 
 # <misc>
 function join(a, b) {return (a SUBSEP b)}
 function unjoin(arr_out, str) {return split(str, arr_out, SUBSEP)}
 function save_to(vect,    _first, _last) {
 	# Usually called from user handlers. Makes sure you don't save delimiters.
-	if (!is_range_word($0)) {
 
-		# Separate the input into the last field and everything else.
-		_last = $NF
-		$NF = ""
+	# Separate the input into the last field and everything else.
+	_last = $NF
+	$NF = ""
 
-		_first = $0
-		gsub("^[[:space:]]+|[[:space:]]+$", "", _first)
+	_first = $0
+	gsub("^[[:space:]]+|[[:space:]]+$", "", _first)
 
-		# Pretend there always have been two fields.
-		NF = 2
-		$1 = _first
-		$2 = _last
+	# Pretend there always have been two fields.
+	NF = 2
+	$1 = _first
+	$2 = _last
 
-		vect_push(vect, join($1, $2))
-	}
+	vect_push(vect, join($1, $2))
 }
 function out_line(str) {if (str) tabs_print_str(str); print ""}
 function out_str(str) {tabs_print_str(str)}
@@ -790,12 +788,6 @@ function is_constant(str) {
 	return match(str, "^[[:upper:]_[:digit:]]+$")
 }
 
-function is_range_word(str) {
-	# Used to separate the input delimiters from the actual input.
-	return (END_() == str || CHAR_TBL() == str || SYMBOLS() == str ||
-	KEYWORDS() == str || PATTERNS() == str || ACTIONS() == str)
-}
-
 function npref_constants(vect, ind, pref,    _i, _end, _arr, _str) {
 # Call this to prefix all constants saved in vect. Note that 'ind' is the index
 # in the sub array, as per the usual save_to(), join(), unjoin() structure.
@@ -855,13 +847,21 @@ print "-vHelp=1    - print this screen"
 
 function on_else() {err_quit(sprintf("'%s' unknown", $0))}
 function is_edge() {
-	return (CHAR_TBL() == $1 \
-		|| SYMBOLS()   == $1 \
-		|| KEYWORDS()  == $1 \
-		|| PATTERNS()  == $1 \
-		|| PSEUDO()    == $1 \
-		|| ACTIONS()   == $1 \
-		|| END_()      == $1)
+	if (!_B_is_edge_tbl_init) {
+		_B_is_edge_tbl_init = 1
+		_B_is_edge_tbl[CHAR_TBL()]
+		_B_is_edge_tbl[SYMBOLS()]
+		_B_is_edge_tbl[KEYWORDS()]
+		_B_is_edge_tbl[PATTERNS()]
+		_B_is_edge_tbl[PSEUDO()]
+		_B_is_edge_tbl[ACTIONS()]
+		_B_is_edge_tbl[END_()]
+	}
+
+	return (1 == NF && ($1 in _B_is_edge_tbl))
+}
+function is_range_line(word) {
+	return (1 == NF && word == $1)
 }
 function data_or_err() {
 	if (NF < 2)
@@ -872,35 +872,35 @@ function data_or_err() {
 function lex_lib_is_included() {}
 
 BEGIN {lib_init(); on_begin()}
-$0 == CHAR_TBL(), $0 == END_() {
+is_range_line(CHAR_TBL()), is_range_line(END_()) {
 	if (is_edge())
 		next
 	data_or_err()
 	on_char_tbl()
 	next
 }
-$0 == SYMBOLS(),  $0 == END_() {
+is_range_line(SYMBOLS()),  is_range_line(END_()) {
 	if (is_edge())
 		next
 	data_or_err()
 	on_symbols()
 	next
 }
-$0 == KEYWORDS(), $0 == END_() {
+is_range_line(KEYWORDS()), is_range_line(END_()) {
 	if (is_edge())
 		next
 	data_or_err()
 	on_keywords()
 	next
 }
-$0 == PATTERNS(), $0 == END_() {
+is_range_line(PATTERNS()), is_range_line(END_()) {
 	if (is_edge())
 		next
 	data_or_err()
 	on_patterns()
 	next
 }
-$0 == PSEUDO(),   $0 == END_() {
+is_range_line(PSEUDO()), is_range_line(END_()) {
 	if (is_edge())
 		next
 	data_or_err()
@@ -908,7 +908,7 @@ $0 == PSEUDO(),   $0 == END_() {
 	on_patterns()
 	next
 }
-$0 == ACTIONS(),  $0 == END_() {
+is_range_line(ACTIONS()), is_range_line(END_()) {
 	if (is_edge())
 		next
 	data_or_err()

@@ -2,6 +2,7 @@
 
 # Author: Vladimir Dinev
 # vld.dinev@gmail.com
+# 2026-12-29
 
 # Generates a lexer in C. The lexing strategy is quite simple - the next token
 # is determined by switch-ing on the class of the current input character and
@@ -15,7 +16,7 @@
 
 # <script>
 function SCRIPT_NAME() {return "lex-c.awk"}
-function SCRIPT_VERSION() {return "3.1"}
+function SCRIPT_VERSION() {return "3.2"}
 # </script>
 
 # <out_signature>

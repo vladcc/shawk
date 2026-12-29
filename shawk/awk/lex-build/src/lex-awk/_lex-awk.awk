@@ -10,7 +10,7 @@
 
 # <script>
 function SCRIPT_NAME() {return "lex-awk.awk"}
-function SCRIPT_VERSION() {return "4.0"}
+function SCRIPT_VERSION() {return "4.1"}
 # </script>
 
 # <out_signature>

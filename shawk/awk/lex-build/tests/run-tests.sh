@@ -110,7 +110,7 @@ function eval_success
 # <awk>
 function test_awk_ver
 {
-	run_test_version_info "lex-awk.awk" "lex-awk.awk 4.0"
+	run_test_version_info "lex-awk.awk" "lex-awk.awk 4.1"
 }
 function test_awk_run_test
 {
@@ -179,7 +179,7 @@ function test_c_run_tests
 }
 function test_c_ver
 {
-	run_test_version_info "lex-c.awk" "lex-c.awk 3.1"
+	run_test_version_info "lex-c.awk" "lex-c.awk 3.2"
 }
 function test_c_kw_len
 {
@@ -204,7 +204,7 @@ function test_c
 # <first>
 function test_lex_first_ver
 {
-	run_test_version_info "lex-first.awk" "lex-first.awk 1.4.2"
+	run_test_version_info "lex-first.awk" "lex-first.awk 1.4.3"
 }
 # </first>
 
@@ -222,34 +222,43 @@ function test_no_input
 	bt_diff "<(echo 'lex-first.awk: error: no input') ./out_stderr.txt"
 	bt_assert_success
 	rm -f "./out_stderr.txt"
-	
+
 	bt_eval "echo '' | $G_AWK -f ../lex-first.awk 2>./out_stderr.txt"
 	bt_assert_failure
 	bt_diff "<(echo 'lex-first.awk: error: no input') ./out_stderr.txt"
 	bt_assert_success
 	rm -f "./out_stderr.txt"
-	
+
 	bt_eval "$G_AWK -f ../lex-awk.awk input-empty.lb 2>./out_stderr.txt"
 	bt_assert_failure
 	bt_diff "<(echo 'lex-awk.awk: error: no input') ./out_stderr.txt"
 	bt_assert_success
 	rm -f "./out_stderr.txt"
-	
+
 	bt_eval "echo '' | $G_AWK -f ../lex-awk.awk 2>./out_stderr.txt"
 	bt_assert_failure
 	bt_diff "<(echo 'lex-awk.awk: error: no input') ./out_stderr.txt"
 	bt_assert_success
 	rm -f "./out_stderr.txt"
-	
+
 	bt_eval "$G_AWK -f ../lex-c.awk input-empty.lb 2>./out_stderr.txt"
 	bt_assert_failure
 	bt_diff "<(echo 'lex-c.awk: error: no input') ./out_stderr.txt"
 	bt_assert_success
 	rm -f "./out_stderr.txt"
-	
+
 	bt_eval "echo '' | $G_AWK -f ../lex-c.awk 2>./out_stderr.txt"
 	bt_assert_failure
 	bt_diff "<(echo 'lex-c.awk: error: no input') ./out_stderr.txt"
+	bt_assert_success
+	rm -f "./out_stderr.txt"
+}
+
+function test_lex_first_err_repeat
+{
+	bt_eval "$G_AWK -f ../lex-first.awk input-lex-first-err-repeat.lb 2>./out_stderr.txt"
+	bt_assert_failure
+	bt_diff "<(echo \"lex-first.awk: error: input-lex-first-err-repeat.lb, line 45: multiple instances of 'function call'\") ./out_stderr.txt"
 	bt_assert_success
 	rm -f "./out_stderr.txt"
 }
@@ -258,6 +267,7 @@ function test_all
 {
 	runf "test_versions
 	test_no_input
+	test_lex_first_err_repeat
 	gen_lex
 	test_c
 	test_awk"

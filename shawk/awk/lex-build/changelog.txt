@@ -1,3 +1,18 @@
+2026-12-29
+	lb_lib_common.awk 1.5
+	bugfix: stricter range word checks so tokens with a range word as first
+	part of their name are not ignored
+
+	lex-first.awk 1.4.3
+	updated to lb_lib_common 1.5
+	bugfix: err_repeat() now reports all fields but the last instead of $1
+
+	lex-c.awk 3.2
+	updated to lb_lib_common 1.5
+
+	lex-awk.awk 4.1
+	updated to lb_lib_common 1.5
+
 2026-11-30
 	lb_lib_common.awk 1.4
 	skips the edges of the ranges

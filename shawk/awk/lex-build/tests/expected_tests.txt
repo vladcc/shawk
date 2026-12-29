@@ -39,6 +39,7 @@ test_c #fcall
 test_c_kw_len #fcall
 test_c_run_tests #fcall
 test_c_ver #fcall
+test_lex_first_err_repeat #fcall
 test_lex_first_ver #fcall
 test_no_input #fcall
 test_versions #fcall

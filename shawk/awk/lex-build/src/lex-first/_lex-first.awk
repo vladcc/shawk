@@ -2,7 +2,7 @@
 
 # Author: Vladimir Dinev
 # vld.dinev@gmail.com
-# 2022-03-20
+# 2026-12-29
 
 # This is the first step of the lex building process. It makes sure no first
 # fields of the input repeat, expands character ranges, and generates character
@@ -10,7 +10,7 @@
 
 # <script>
 function SCRIPT_NAME() {return "lex-first.awk"}
-function SCRIPT_VERSION() {return "1.4.2"}
+function SCRIPT_VERSION() {return "1.4.3"}
 # </script>
 
 # <misc>
@@ -23,7 +23,7 @@ function RANGE() {return ".-."}
 function check_char_tbl_syntax() {
 	# Makes sure char tbl input is one of the valid options.
 
-	if (!is_range_word($0) && (!match($1, CHAR_TBL_F1())))
+	if (!match($1, CHAR_TBL_F1()))
 			err_quit(sprintf("first field must match '%s'", CHAR_TBL_F1()))
 }
 function save_char_tbl(    _i, _lo, _hi) {
@@ -137,7 +137,11 @@ function init() {
 	G_actions_set[""]
 }
 
-function err_repeat() {err_quit(sprintf("multiple instances of '%s'", $1))}
+function err_repeat() {
+	$NF = ""
+	sub("[[:space:]]*$", "")
+	err_quit(sprintf("multiple instances of '%s'", $0))
+}
 function set_save_char_tbl() {
 	if (!($1 in G_char_tbl_set)) {
 		G_char_tbl_set[$1] = 1
