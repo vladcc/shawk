@@ -19,12 +19,12 @@
 ; The finite state machine definition.
 ;
 @FSM stm
-	BEGIN -> INCLUDE
-	INCLUDE -> FSM
-	FSM -> HANDLER
-	HANDLER -> HANDLER | TEMPLATE
+	BEGIN    -> INCLUDE
+	INCLUDE  -> FSM
+	FSM      -> HANDLER
+	HANDLER  -> HANDLER  | TEMPLATE | OTHER
 	TEMPLATE -> TEMPLATE | OTHER
-	OTHER -> GENERATE
+	OTHER    -> GENERATE
 	GENERATE -> BEGIN
 @END
 
@@ -211,7 +211,7 @@ function {&}_get_src() {return B_{&}_src}
 # smpg.awk
 # Vladimir Dinev
 # vld.dinev@gmail.com
-# 2022-11-27
+# 2026-12-30
 
 # <awk_loop>
 BEGIN {enter()}
@@ -223,7 +223,7 @@ END {leave()}
 
 # <script_main>
 function SCRIPT_NAME() {return "smpg.awk"}
-function SCRIPT_VERSION() {return "2.1"}
+function SCRIPT_VERSION() {return "2.2"}
 
 function main() {
 	# called in the 'generate' state

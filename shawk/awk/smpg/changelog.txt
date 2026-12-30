@@ -1,3 +1,7 @@
+2026-12-30
+	smpg 2.2
+	templates now optional
+
 2026-04-12
 	smpg 2.1
 	bugfix: more accurate regexs when enriching templates and handlers now

@@ -173,7 +173,7 @@ bar -> foo
 
 function test_version
 {
-	bt_diff_ok "<(echo '$(run -vVersion=1)') <(echo 'smpg.awk 2.1')"
+	bt_diff_ok "<(echo '$(run -vVersion=1)') <(echo 'smpg.awk 2.2')"
 }
 
 function test_all
